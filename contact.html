@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Contact — TEXORA AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/texora.css"/>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script>buildNav('contact.html');</script>
+
+<div class="page-header">
+  <div class="container">
+    <div class="section-label">Contact</div>
+    <h1 class="section-title">Get in Touch</h1>
+    <p class="section-subtitle" style="margin:0 auto;">Have questions about TEXORA? Want to request a demo? We'd love to hear from you.</p>
+  </div>
+</div>
+
+<section class="section">
+  <div class="container">
+    <div class="grid-2 reveal" style="gap:4rem;align-items:start;">
+      <!-- Contact Form -->
+      <div>
+        <h2 style="color:white;font-size:1.3rem;margin-bottom:1.5rem;" id="demo">Request a Demo</h2>
+        <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.15);border-radius:8px;padding:0.65rem 1rem;margin-bottom:1.5rem;font-size:0.8rem;color:var(--amber-400);">
+          ℹ This form is in demo mode. Email delivery is not currently configured. Form validation is functional.
+        </div>
+        <form id="contactForm" onsubmit="return handleSubmit(event)">
+          <div class="form-group">
+            <label class="form-label">Your Name *</label>
+            <input type="text" class="form-input" id="cName" placeholder="e.g. Murugan R" required />
+            <span class="form-error">Name is required</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Business Name *</label>
+            <input type="text" class="form-input" id="cBusiness" placeholder="e.g. Murugan Garments Pvt Ltd" required />
+            <span class="form-error">Business name is required</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Email *</label>
+            <input type="email" class="form-input" id="cEmail" placeholder="e.g. murugan@example.com" required />
+            <span class="form-error">Valid email is required</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Phone Number</label>
+            <input type="tel" class="form-input" id="cPhone" placeholder="e.g. +91 98765 43210" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Location</label>
+            <input type="text" class="form-input" id="cLocation" placeholder="e.g. Tiruppur, Tamil Nadu" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Business Type *</label>
+            <select class="form-select" id="cType" required>
+              <option value="">Select your business type</option>
+              <option value="garment-manufacturer">Garment Manufacturer</option>
+              <option value="textile-business">Textile Business</option>
+              <option value="apparel-exporter">Apparel Exporter</option>
+              <option value="clothing-production">Clothing Production Unit</option>
+              <option value="fashion-brand">Fashion Brand</option>
+              <option value="other">Other</option>
+            </select>
+            <span class="form-error">Please select your business type</span>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Number of Employees (approx)</label>
+            <select class="form-select" id="cSize">
+              <option value="">Select range</option>
+              <option value="1-10">1-10</option>
+              <option value="11-50">11-50</option>
+              <option value="51-200">51-200</option>
+              <option value="201-500">201-500</option>
+              <option value="500+">500+</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Message</label>
+            <textarea class="form-textarea" id="cMessage" placeholder="Tell us about your business and what you're looking for…"></textarea>
+          </div>
+          <div class="form-group">
+            <label class="form-label">How did you hear about TEXORA?</label>
+            <select class="form-select" id="cSource">
+              <option value="">Select</option>
+              <option value="search">Google / Search</option>
+              <option value="social">Social Media</option>
+              <option value="referral">Friend / Colleague Referral</option>
+              <option value="event">Industry Event</option>
+              <option value="other">Other</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;">
+            Request a Demo
+          </button>
+        </form>
+
+        <div id="formSuccess" style="display:none;" class="alert alert-success" style="margin-top:1.5rem;">
+          <span class="alert-icon">✅</span>
+          <div class="alert-content">
+            <div class="alert-title">Demo Request Received (Demo Mode)</div>
+            <div class="alert-desc" id="formSuccessMsg">Thank you for your interest. This is a demo form — email delivery is not configured. In production, our team would contact you within 24 hours.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Info -->
+      <div>
+        <h2 style="color:white;font-size:1.3rem;margin-bottom:1.5rem;">Other Ways to Reach Us</h2>
+        <div style="display:flex;flex-direction:column;gap:1rem;">
+          <div class="card" style="padding:1.25rem;">
+            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;">
+              <span style="font-size:1.3rem;">📧</span>
+              <h4 style="color:white;font-size:0.95rem;">Email</h4>
+            </div>
+            <p style="font-size:0.85rem;color:var(--blue-400);">contact@texora.ai</p>
+            <p style="font-size:0.75rem;color:var(--gray-600);margin-top:0.3rem;">Demo address — not monitored</p>
+          </div>
+          <div class="card" style="padding:1.25rem;">
+            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;">
+              <span style="font-size:1.3rem;">📍</span>
+              <h4 style="color:white;font-size:0.95rem;">Location</h4>
+            </div>
+            <p style="font-size:0.85rem;color:var(--gray-400);">Tiruppur, Tamil Nadu, India</p>
+            <p style="font-size:0.75rem;color:var(--gray-600);margin-top:0.3rem;">Heart of India's garment manufacturing hub</p>
+          </div>
+          <div class="card" style="padding:1.25rem;">
+            <div style="display:flex;align-items:center;gap:1rem;margin-bottom:0.5rem;">
+              <span style="font-size:1.3rem;">🌐</span>
+              <h4 style="color:white;font-size:0.95rem;">Languages</h4>
+            </div>
+            <p style="font-size:0.85rem;color:var(--gray-400);">We communicate in Tamil, Tanglish and English.</p>
+          </div>
+        </div>
+
+        <div style="margin-top:2rem;">
+          <h3 style="color:white;font-size:1rem;margin-bottom:1rem;">Quick Links</h3>
+          <div style="display:flex;flex-direction:column;gap:0.5rem;">
+            <a href="dashboard.html" class="btn btn-secondary" style="justify-content:start;">📊 Explore Dashboard Demo</a>
+            <a href="ai-demo.html" class="btn btn-secondary" style="justify-content:start;">✨ Try the AI Demo</a>
+            <a href="product.html" class="btn btn-secondary" style="justify-content:start;">📋 Product Overview</a>
+            <a href="features.html" class="btn btn-secondary" style="justify-content:start;">🏭 All Features</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+buildFooter();
+initScrollReveal();
+
+function handleSubmit(e) {
+  e.preventDefault();
+  const name = document.getElementById('cName').value.trim();
+  const biz = document.getElementById('cBusiness').value.trim();
+  const email = document.getElementById('cEmail').value.trim();
+  const type = document.getElementById('cType').value;
+  
+  let valid = true;
+  document.querySelectorAll('#contactForm [required]').forEach(input => {
+    const err = input.parentElement.querySelector('.form-error');
+    if (!input.value.trim()) {
+      valid = false;
+      if (err) err.classList.add('show');
+      input.style.borderColor = 'var(--red-400)';
+    } else {
+      if (err) err.classList.remove('show');
+      input.style.borderColor = '';
+    }
+  });
+  if (!email.includes('@')) {
+    valid = false;
+    const err = document.getElementById('cEmail').parentElement.querySelector('.form-error');
+    if (err) err.classList.add('show');
+    document.getElementById('cEmail').style.borderColor = 'var(--red-400)';
+  }
+  if (!valid) return false;
+
+  document.getElementById('formSuccessMsg').textContent = 
+    `Thank you, ${name}! Your demo request for ${biz} has been recorded. This is a demo form — email delivery is not configured. In production, our team would contact you at ${email} within 24 hours.`;
+  document.getElementById('formSuccess').style.display = 'flex';
+  document.getElementById('contactForm').style.display = 'none';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  return false;
+}
+</script>
+</body>
+</html>

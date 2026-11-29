@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sign Up — TEXORA AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/texora.css"/>
+  <style>
+    .auth-page {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      position: relative;
+      background: radial-gradient(ellipse at center, rgba(37,99,235,0.08) 0%, transparent 60%);
+    }
+    .auth-card {
+      width: 100%; max-width: 480px; margin: 2rem;
+      background: var(--charcoal-800); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px; padding: 2.5rem; position: relative; overflow: hidden;
+    }
+    .auth-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--blue-600), var(--teal-500));
+    }
+    .auth-logo { display: flex; align-items: center; gap: 0.75rem; font-size: 1.3rem; font-weight: 800; justify-content: center; margin-bottom: 2rem; }
+    .auth-logo .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, #2563eb, #14b8a6); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 900; box-shadow: 0 0 20px rgba(37,99,235,0.3); }
+    .auth-logo span { color: #60a5fa; }
+    .auth-title { font-size: 1.3rem; font-weight: 700; color: white; text-align: center; margin-bottom: 0.5rem; }
+    .auth-subtitle { font-size: 0.85rem; color: var(--gray-500); text-align: center; margin-bottom: 2rem; }
+    .auth-link { font-size: 0.85rem; color: var(--blue-400); text-align: center; display: block; margin-top: 1.5rem; }
+    .auth-link:hover { color: var(--blue-300); text-decoration: underline; }
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <a href="index.html" class="auth-logo">
+      <div class="logo-icon">T</div>
+      TEXORA <span>AI</span>
+    </a>
+    <h1 class="auth-title">Get Started with TEXORA</h1>
+    <p class="auth-subtitle">Create your account to manage your garment business intelligently.</p>
+
+    <div style="background:rgba(37,99,235,0.07);border:1px solid rgba(37,99,235,0.15);border-radius:8px;padding:0.65rem 1rem;margin-bottom:1.5rem;font-size:0.78rem;color:var(--blue-400);">
+      ℹ This is a demo registration page. Account creation is not configured. Submit the form to see the demo dashboard.
+    </div>
+
+    <form id="signupForm" onsubmit="return handleSignup(event)">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">Your Name *</label>
+          <input type="text" class="form-input" id="sName" placeholder="Murugan R" required />
+          <span class="form-error">Name is required</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Phone Number *</label>
+          <input type="tel" class="form-input" id="sPhone" placeholder="+91 98765 43210" required />
+          <span class="form-error">Phone is required</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Email Address *</label>
+        <input type="email" class="form-input" id="sEmail" placeholder="murugan@example.com" required />
+        <span class="form-error">Valid email is required</span>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Business Name *</label>
+        <input type="text" class="form-input" id="sBusiness" placeholder="Murugan Garments Pvt Ltd" required />
+        <span class="form-error">Business name is required</span>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">Business Location *</label>
+          <input type="text" class="form-input" id="sLocation" placeholder="Tiruppur, Tamil Nadu" required />
+          <span class="form-error">Location is required</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Business Type *</label>
+          <select class="form-select" id="sType" required>
+            <option value="">Select type</option>
+            <option value="manufacturer">Garment Manufacturer</option>
+            <option value="textile">Textile Business</option>
+            <option value="exporter">Apparel Exporter</option>
+            <option value="production">Production Unit</option>
+            <option value="other">Other</option>
+          </select>
+          <span class="form-error">Please select</span>
+        </div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+        <div class="form-group">
+          <label class="form-label">Password *</label>
+          <input type="password" class="form-input" id="sPass" placeholder="Min 8 characters" required />
+          <span class="form-error">Password is required</span>
+        </div>
+        <div class="form-group">
+          <label class="form-label">Confirm Password *</label>
+          <input type="password" class="form-input" id="sPass2" placeholder="Confirm password" required />
+          <span class="form-error">Passwords must match</span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Preferred Language</label>
+        <select class="form-select" id="sLang">
+          <option value="english">English</option>
+          <option value="tamil">Tamil</option>
+          <option value="tanglish">Tanglish</option>
+        </select>
+      </div>
+      <div style="margin:1rem 0 1.5rem;">
+        <label style="display:flex;align-items:flex-start;gap:0.5rem;font-size:0.82rem;color:var(--gray-400);cursor:pointer;">
+          <input type="checkbox" checked style="accent-color:var(--blue-500);margin-top:3px;" />
+          <span>I agree to the TEXORA terms of service and privacy policy. I understand that this is a demo registration.</span>
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;">
+        Create Account
+      </button>
+    </form>
+
+    <div id="signupSuccess" style="display:none;">
+      <div class="alert alert-success">
+        <span class="alert-icon">✅</span>
+        <div class="alert-content">
+          <div class="alert-title">Account Created (Demo Mode)</div>
+          <div class="alert-desc" id="signupMsg">Your demo account has been created. Redirecting to dashboard…</div>
+        </div>
+      </div>
+    </div>
+
+    <a href="login.html" class="auth-link">Already have an account? <strong>Login</strong></a>
+    <a href="index.html" class="auth-link" style="color:var(--gray-600);margin-top:0.75rem;">← Back to Website</a>
+  </div>
+</div>
+
+<script>
+function handleSignup(e) {
+  e.preventDefault();
+  let valid = true;
+  document.querySelectorAll('#signupForm [required]').forEach(input => {
+    const err = input.parentElement.querySelector('.form-error');
+    if (!input.value.trim()) {
+      valid = false;
+      if (err) err.classList.add('show');
+      input.style.borderColor = 'var(--red-400)';
+    } else {
+      if (err) err.classList.remove('show');
+      input.style.borderColor = '';
+    }
+  });
+  const p1 = document.getElementById('sPass').value;
+  const p2 = document.getElementById('sPass2').value;
+  if (p1 !== p2) {
+    valid = false;
+    const err = document.getElementById('sPass2').parentElement.querySelector('.form-error');
+    if (err) err.classList.add('show');
+    document.getElementById('sPass2').style.borderColor = 'var(--red-400)';
+  }
+  if (!valid) return false;
+
+  const name = document.getElementById('sName').value.trim();
+  document.getElementById('signupMsg').textContent = `Welcome, ${name}! Your demo account for "${document.getElementById('sBusiness').value}" has been created. Redirecting to dashboard…`;
+  document.getElementById('signupForm').style.display = 'none';
+  document.getElementById('signupSuccess').style.display = 'block';
+  setTimeout(() => { window.location.href = 'dashboard.html'; }, 2500);
+  return false;
+}
+</script>
+</body>
+</html>

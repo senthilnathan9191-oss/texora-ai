@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Demo — Talk to Your Factory — TEXORA AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/texora.css"/>
+  <style>
+    .demo-layout { max-width: 900px; margin: 0 auto; }
+    .demo-container {
+      background: var(--charcoal-800);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 40px 100px rgba(0,0,0,0.5);
+    }
+    .demo-header {
+      background: var(--charcoal-900);
+      padding: 1rem 1.5rem;
+      display: flex; align-items: center; gap: 1rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+    }
+    .demo-logo { width: 36px; height: 36px; background: linear-gradient(135deg, #2563eb, #14b8a6); border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 1rem; }
+    .demo-title { font-size: 1rem; font-weight: 700; color: white; }
+    .demo-status { font-size: 0.75rem; color: var(--teal-400); display: flex; align-items: center; gap: 0.4rem; margin-left: auto; }
+    .demo-status::before { content: ''; width: 6px; height: 6px; background: var(--teal-400); border-radius: 50%; animation: pulse 2s infinite; }
+    
+    .demo-msgs {
+      padding: 1.5rem;
+      min-height: 400px; max-height: 500px;
+      overflow-y: auto; display: flex; flex-direction: column; gap: 1rem;
+    }
+    
+    .demo-suggestions { padding: 0 1.5rem 1rem; }
+    .demo-sugg-label { font-size: 0.68rem; font-weight: 700; color: var(--gray-700); text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 0.5rem; }
+    .demo-sugg-grid { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+    
+    .demo-input-area {
+      padding: 1rem 1.5rem;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex; gap: 0.65rem; align-items: center;
+    }
+    
+    .mic-btn {
+      width: 44px; height: 44px;
+      background: rgba(37,99,235,0.15);
+      border: 1px solid rgba(37,99,235,0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem; cursor: pointer;
+      transition: all 0.2s; flex-shrink: 0;
+    }
+    .mic-btn:hover { background: rgba(37,99,235,0.3); transform: scale(1.05); }
+    .mic-btn.active {
+      background: rgba(37,99,235,0.3);
+      animation: micPulse 1.5s infinite;
+      border-color: rgba(37,99,235,0.6);
+    }
+    
+    .data-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 8px;
+      padding: 0.75rem;
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+    }
+    .data-row {
+      display: flex; justify-content: space-between;
+      padding: 0.35rem 0;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .data-row:last-child { border: none; }
+    .data-label { color: var(--gray-500); }
+    .data-value { color: white; font-weight: 600; }
+    
+    .typing-indicator {
+      display: flex; gap: 4px; align-items: center; padding: 0.5rem 0;
+    }
+    .typing-dot {
+      width: 6px; height: 6px; background: var(--blue-400);
+      border-radius: 50%; animation: typing 1.4s infinite;
+    }
+    .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes typing {
+      0%, 60%, 100% { opacity: 0.3; transform: scale(0.8); }
+      30% { opacity: 1; transform: scale(1); }
+    }
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script>buildNav('ai-demo.html');</script>
+
+<div class="page-header" style="padding-bottom:2rem;">
+  <div class="container">
+    <div class="section-label">Interactive Demo</div>
+    <h1 class="section-title">Talk to Your Factory.</h1>
+    <p class="section-subtitle" style="margin:0 auto;">Experience how TEXORA AI responds to natural language questions about your garment business. Try asking about orders, inventory, production, vendors, payments and more.</p>
+  </div>
+</div>
+
+<section class="section-sm" style="padding-top:0;">
+  <div class="container demo-layout">
+    <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.15);border-radius:8px;padding:0.75rem 1rem;margin-bottom:1.5rem;font-size:0.82rem;color:var(--amber-400);">
+      ⚠ <strong>Demo Mode:</strong> This demonstration uses sample data from "Murugan Garments Pvt Ltd, Tiruppur." Responses are rule-based illustrations using a clearly labelled sample dataset. This is not live AI processing.
+    </div>
+
+    <div class="demo-container">
+      <div class="demo-header">
+        <div class="demo-logo">✨</div>
+        <div>
+          <div class="demo-title">TEXORA AI Assistant</div>
+          <div style="font-size:0.72rem;color:var(--gray-500);">Tamil · Tanglish · English · Demo Mode</div>
+        </div>
+        <div class="demo-status">Demo Active</div>
+      </div>
+
+      <div class="demo-msgs" id="demoMsgs">
+        <div class="chat-msg ai">
+          <div class="chat-avatar ai">✨</div>
+          <div class="chat-bubble">
+            <strong>Vanakkam! 🙏 Welcome to the TEXORA AI Demo.</strong><br><br>
+            I'm your factory's AI assistant. This demo uses sample data from <strong>Murugan Garments, Tiruppur</strong> — a fictional apparel manufacturer with 6 active orders, 10 inventory items and 5 vendors.<br><br>
+            You can ask me about:<br>
+            • 📋 Orders and deliveries<br>
+            • 📦 Inventory and fabric stock<br>
+            • 🏭 Production status<br>
+            • 🤝 Vendors and job-work<br>
+            • 💰 Payments and profitability<br>
+            • 🎤 Try Tamil or Tanglish too!<br><br>
+            <span style="color:var(--gray-500);font-size:0.8rem;">Select a sample question below or type your own.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-suggestions">
+        <div class="demo-sugg-label">Sample Questions</div>
+        <div class="demo-sugg-grid">
+          <button class="chat-suggestion-btn" onclick="askDemo('Which orders are at risk today?')">Which orders are at risk?</button>
+          <button class="chat-suggestion-btn" onclick="askDemo('How much black cotton fabric is available?')">Fabric stock</button>
+          <button class="chat-suggestion-btn" onclick="askDemo('Show pending customer payments')">Pending payments</button>
+          <button class="chat-suggestion-btn" onclick="askDemo('TX1042 order details')">TX1042 details</button>
+          <button class="chat-suggestion-btn" onclick="askDemo('How much production was completed today?')">Today's production</button>
+          <button class="chat-suggestion-btn" onclick="askDemo('Show vendor payment dues')">Vendor dues</button>
+          <button class="chat-suggestion-btn" onclick="askDemo('Calculate the profit from order TX1042')">TX1042 profit</button>
+          <button class="chat-suggestion-btn" onclick="askDemo('எந்த orders delay ஆகும்?')">Tamil: Delayed orders</button>
+          <button class="chat-suggestion-btn" onclick="askDemo('Factory ku overall enna situation?')">Tanglish: Overall status</button>
+          <button class="chat-suggestion-btn" onclick="askDemo('How much fabric is needed for TX1042?')">TX1042 fabric needs</button>
+          <button class="chat-suggestion-btn" onclick="askDemo('Who are our top vendors?')">Top vendors</button>
+          <button class="chat-suggestion-btn" onclick="askDemo('What is the inventory forecast?')">Inventory forecast</button>
+        </div>
+      </div>
+
+      <div class="demo-input-area">
+        <button class="mic-btn" id="micBtn" onclick="triggerDemoVoice()" title="Voice Demo — Simulated">🎤</button>
+        <input type="text" class="chat-input" id="demoInput" placeholder="Ask TEXORA anything about your factory…" onkeydown="if(event.key==='Enter')sendDemoMsg()" />
+        <button class="btn btn-primary btn-sm" onclick="sendDemoMsg()">Send</button>
+      </div>
+    </div>
+
+    <div style="margin-top:2rem;display:grid;grid-template-columns:1fr 1fr;gap:1.5rem;">
+      <div class="card" style="padding:1.25rem;">
+        <h4 style="color:white;font-size:0.9rem;margin-bottom:0.5rem;">📊 Sample Dataset</h4>
+        <p style="font-size:0.82rem;color:var(--gray-500);line-height:1.6;">This demo uses data from "Murugan Garments Pvt Ltd, Tiruppur" — a fictional company with 6 orders (TX1042–TX1047), 10 inventory items, 5 vendors and 5 employees.</p>
+      </div>
+      <div class="card" style="padding:1.25rem;">
+        <h4 style="color:white;font-size:0.9rem;margin-bottom:0.5rem;">🔧 How It Works</h4>
+        <p style="font-size:0.82rem;color:var(--gray-500);line-height:1.6;">This demo uses rule-based pattern matching on sample data. In production, TEXORA would use speech-to-text, natural language processing and a connected business database for real-time answers.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="cta-section reveal">
+      <div style="position:relative;z-index:2;">
+        <h2 style="color:white;margin-bottom:1rem;">Ready to See More?</h2>
+        <p style="color:var(--gray-400);max-width:500px;margin:0 auto 2rem;">Explore the full interactive dashboard with all 14 modules, production tracking, financial analysis and AI insights.</p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+          <a href="dashboard.html" class="btn btn-primary btn-lg">Open Full Dashboard</a>
+          <a href="ai-intelligence.html" class="btn btn-secondary btn-lg">AI Intelligence Features</a>
+          <a href="contact.html" class="btn btn-ghost btn-lg">Request a Demo</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+buildFooter();
+initScrollReveal();
+
+// AI Demo responses — extended with data cards
+const D = window.TEXORA_DATA;
+
+const demoResponses = {
+  risk: () => ({
+    text: `Two orders need immediate attention:\n\n📌 **TX1042** (Chennai Exports — 1,200 T-Shirts) has a **fabric shortage**. Cotton Pique: 180m in stock, 320m required.\n\n📌 **TX1045** (Delhi Wholesale — 2,000 Kurtas) is **72% complete** but deadline is Dec 18. Estimated 1–2 day delay risk at current production rate.\n\n*These are estimates based on sample data.*`,
+    card: {html: `<div class="data-card"><div style="font-size:0.72rem;font-weight:600;color:var(--blue-400);margin-bottom:0.5rem;">LINKED RECORDS</div><div class="data-row"><span class="data-label">TX1042 Status</span><span class="data-value" style="color:var(--red-400);">At Risk</span></div><div class="data-row"><span class="data-label">Cotton Pique Shortfall</span><span class="data-value">140 metres</span></div><div class="data-row"><span class="data-label">TX1045 Progress</span><span class="data-value">72% (1440/2000)</span></div><div class="data-row"><span class="data-label">TX1045 Deadline</span><span class="data-value">Dec 18, 2024</span></div></div>`}
+  }),
+
+  fabric: () => ({
+    text: `Current fabric stock status:\n\n• **Black Cotton** — 850m in stock, 720m reserved → **130m available** ✅\n• **White Cotton** — 1,200m in stock, 480m reserved → **720m available** ✅\n• **Cotton Pique** — 180m in stock, 320m reserved → **-140m shortfall** 🚨\n• **Cotton Voile** — 950m in stock, 800m reserved → **150m available** ✅\n• **Rayon Crepe** — 420m in stock, 600m reserved → **-180m shortfall** 🚨\n• **Polyester Blend** — 2,400m in stock, 900m reserved → **1,500m available** ✅\n\n⚠ 2 items are critically low or overbooked. Source Cotton Pique and Rayon Crepe immediately.\n\n*Stock levels from sample data.*`,
+    card: null
+  }),
+
+  payment: () => ({
+    text: `Pending customer collections:\n\n💰 **Chennai Exports** — ₹1,12,000 outstanding (TX1042) — **5 days overdue**\n💰 **Delhi Wholesale** — ₹1,60,000 outstanding (TX1045) — Due Dec 18\n💰 **Mumbai Fashion** — ₹2,10,000 outstanding (TX1044) — Advance pending\n💰 **Coimbatore Textiles** — ₹58,500 outstanding (TX1046) — Due Dec 30\n\n**Total pending: ₹5,40,500**\n\n✅ Erode Garments (TX1047) is fully paid — ₹3,60,000 collected.\n\nShall I draft payment reminder messages for the overdue accounts?`,
+    card: {html: `<div class="data-card"><div style="font-size:0.72rem;font-weight:600;color:var(--blue-400);margin-bottom:0.5rem;">PAYMENT SUMMARY</div><div class="data-row"><span class="data-label">Total Order Value</span><span class="data-value">₹14,05,000</span></div><div class="data-row"><span class="data-label">Collected</span><span class="data-value" style="color:var(--green-400);">₹7,76,500</span></div><div class="data-row"><span class="data-label">Pending</span><span class="data-value" style="color:var(--amber-400);">₹6,28,500</span></div><div class="data-row"><span class="data-label">Overdue</span><span class="data-value" style="color:var(--red-400);">₹1,12,000</span></div></div>`}
+  }),
+
+  tx1042: () => ({
+    text: `**📋 Order TX1042 — Full Details:**\n\n**Customer:** Chennai Exports Ltd\n**Product:** Cotton T-Shirts (Black/White)\n**Quantity:** 1,200 pieces\n**Unit Price:** ₹185 · **Total:** ₹2,22,000\n**Deadline:** December 15, 2024\n**Status:** At Risk ⚠️\n\n**Production:** 68% complete (816/1,200 pieces)\n**Stage:** Stitching in progress\n\n**Issues:**\n1. 🚨 Cotton Pique shortage — 140m shortfall\n2. ⚠️ Production 32% behind schedule\n3. 💰 Payment: ₹1,10,000 of ₹2,22,000 collected\n\n**Vendor:** Rajan Stitching Works (stitching)\n**QC:** 790 passed, 18 rejected, 8 rework\n\n*Complete data from sample records.*`,
+    card: {html: `<div class="data-card"><div style="font-size:0.72rem;font-weight:600;color:var(--blue-400);margin-bottom:0.5rem;">TX1042 — BUSINESS MEMORY CHAIN</div><div class="data-row"><span class="data-label">Customer</span><span class="data-value">Chennai Exports Ltd</span></div><div class="data-row"><span class="data-label">Material</span><span class="data-value" style="color:var(--red-400);">Cotton Pique — Shortage</span></div><div class="data-row"><span class="data-label">Production</span><span class="data-value" style="color:var(--amber-400);">68% — Behind schedule</span></div><div class="data-row"><span class="data-label">Vendor</span><span class="data-value">Rajan Stitching Works</span></div><div class="data-row"><span class="data-label">Quality</span><span class="data-value">97.8% pass rate</span></div><div class="data-row"><span class="data-label">Payment</span><span class="data-value" style="color:var(--amber-400);">₹1,12,000 outstanding</span></div><div class="data-row"><span class="data-label">Est. Profit</span><span class="data-value" style="color:var(--green-400);">₹67,000 (30.2%)</span></div></div>`}
+  }),
+
+  production: () => ({
+    text: `📊 **Today's Production Summary:**\n\n• **Total completed today:** 1,420 pieces\n\n📌 TX1042 — Cotton T-Shirts: **68%** (816/1,200 pieces)\n📌 TX1043 — Polo Shirts: **45%** (360/800 pieces)\n📌 TX1044 — Cargo Pants: **10%** (50/500 pieces)\n📌 TX1045 — Kurtas: **72%** (1,440/2,000 pieces)\n📌 TX1046 — Ladies Tops: **95%** (570/600 pieces) → QC stage\n📌 TX1047 — School Uniforms: **100%** ✅ → Dispatched\n\n**Stage-wise:** Cutting 85% · Stitching 62% · Finishing 48% · Packing 100%\n\n*All figures from sample data.*`,
+    card: null
+  }),
+
+  vendor: () => ({
+    text: `🤝 **Vendor Payment Dues:**\n\n• **Krishnan Fabrics** (Fabric Supplier, Coimbatore) — ₹1,25,000 — ⭐ 4.8\n• **Rajan Stitching Works** (Stitching, Tiruppur) — ₹36,000 — ⭐ 4.5\n• **Murugan Embroidery** (Embroidery, Salem) — ₹22,000 — ⭐ 4.6\n• **Velu Finishing House** (Finishing, Tiruppur) — ₹18,500 — ⭐ 4.2\n• **Senthil Transport** (Logistics, Tiruppur) — ₹8,200 — ⭐ 4.0\n\n**Total vendor payable: ₹2,09,700**\n\nAll vendors have good ratings (4.0+). Krishnan Fabrics is your largest supplier.`,
+    card: null
+  }),
+
+  profit: () => ({
+    text: `💰 **TX1042 Profit Analysis:**\n\n**Revenue:** ₹2,22,000\n\n**Expenses (Estimated):**\n• Fabric cost: ₹85,000\n• Labour cost: ₹42,000\n• Job-work (stitching): ₹28,000\n• Accessories: ₹5,000\n• Transport: ₹6,000\n• **Total expenses: ₹1,66,000**\n\n**Estimated profit: ₹56,000 (25.2%)**\n\n⚠ Note: Actual profit may be lower — fabric waste and rework costs (₹4,500) are reducing margins from projected 30.2% to estimated 25.2%.\n\n*Calculations use sample data. Actual costs may vary.*`,
+    card: {html: `<div class="data-card"><div style="font-size:0.72rem;font-weight:600;color:var(--blue-400);margin-bottom:0.5rem;">PROFIT BREAKDOWN — TX1042</div><div class="data-row"><span class="data-label">Revenue</span><span class="data-value" style="color:var(--green-400);">₹2,22,000</span></div><div class="data-row"><span class="data-label">Fabric</span><span class="data-value" style="color:var(--red-400);">-₹85,000</span></div><div class="data-row"><span class="data-label">Labour</span><span class="data-value" style="color:var(--red-400);">-₹42,000</span></div><div class="data-row"><span class="data-label">Job-work</span><span class="data-value" style="color:var(--red-400);">-₹28,000</span></div><div class="data-row"><span class="data-label">Other costs</span><span class="data-value" style="color:var(--red-400);">-₹11,000</span></div><div class="data-row" style="border-top:1px solid rgba(255,255,255,0.1);padding-top:0.5rem;"><span class="data-label" style="color:white;font-weight:700;">Est. Profit</span><span class="data-value" style="color:var(--green-400);">₹56,000 (25.2%)</span></div></div>`}
+  }),
+
+  tamil: () => ({
+    text: `🏭 **உங்கள் factory-ல் இன்று:**\n\n• 6 active orders இருக்கின்றன — Total value: ₹14.05L\n• TX1042 மற்றும் TX1045 orders **at risk** ⚠️\n• Cotton Pique fabric **shortage** இருக்கு — 140m shortfall 🚨\n• Rayon Crepe-ம் overbooked — 180m shortfall 🚨\n• ₹2.09L vendor payments due\n• TX1047 completed — dispatch ஆச்சு ✅\n• ₹6.28L pending customer collections\n\nInnaikku production: 1,420 pieces completed\nProfit margin (estimated): ~19.6%\n\n*Demo mode — sample data.*`,
+    card: null
+  }),
+
+  factory: () => ({
+    text: `🏭 **Factory Overall Situation:**\n\n📋 **Orders:** 6 active orders, ₹14.05L total value\n⚠️ **At Risk:** 2 orders (TX1042, TX1045)\n✅ **Completed:** TX1047 — School Uniforms dispatched\n📦 **Inventory:** 3 items need reorder (Cotton Pique, Rayon Crepe, Sewing Thread)\n🏭 **Production Today:** 1,420 pieces completed\n💰 **Revenue (MTD):** ₹14.8L — ↑ 18% vs last month\n📈 **Est. Profit:** ₹2.9L (~19.6% margin)\n💸 **Pending Collections:** ₹6.28L from 3 customers\n🤝 **Vendor Payables:** ₹2.09L to 5 vendors\n✅ **QC Pass Rate:** 98.5% average\n\n*All figures from sample data.*`,
+    card: null
+  }),
+
+  fabricTx1042: () => ({
+    text: `📦 **Fabric Requirements for TX1042:**\n\nOrder: 1,200 Cotton T-Shirts\nFabric type: Cotton Pique (Black/White)\n\n• **Required:** approximately 320 metres (at ~0.27m per piece)\n• **In Stock:** 180 metres\n• **Shortfall:** 140 metres 🚨\n\n**Recommended Action:**\nOrder 200 metres of Cotton Pique from **Krishnan Fabrics** (Coimbatore) immediately. Lead time: approximately 3–4 days. Rate: ₹110/metre. Est. cost: ₹22,000.\n\n*Calculations are estimates based on sample consumption rates.*`,
+    card: null
+  }),
+
+  topVendors: () => ({
+    text: `🏆 **Top Vendors by Rating:**\n\n1. ⭐ **Krishnan Fabrics** — 4.8/5.0 — Fabric Supplier, Coimbatore\n   Delivered: 5,000 pcs · Payable: ₹1,25,000\n\n2. ⭐ **Murugan Embroidery** — 4.6/5.0 — Embroidery, Salem\n   Delivered: 600 pcs · Payable: ₹22,000\n\n3. ⭐ **Rajan Stitching Works** — 4.5/5.0 — Stitching, Tiruppur\n   Pending: 1,200 pcs · Delivered: 850 pcs · Payable: ₹36,000\n\n4. ⭐ **Velu Finishing House** — 4.2/5.0 — Finishing, Tiruppur\n   Pending: 400 pcs · Payable: ₹18,500\n\n5. ⭐ **Senthil Transport** — 4.0/5.0 — Logistics, Tiruppur\n   Payable: ₹8,200`,
+    card: null
+  }),
+
+  forecast: () => ({
+    text: `📊 **Inventory Forecast (next 2 weeks):**\n\n⚠ Based on current order requirements:\n\n🚨 **Critical — Order Immediately:**\n• Cotton Pique: Need 140m more for TX1043\n• Rayon Crepe: Need 180m more for TX1046\n\n⚠ **Low — Monitor:**\n• Sewing Thread (Black): 25 spools available, 20 reserved\n\n✅ **Adequate:**\n• Black Cotton: 130m buffer\n• White Cotton: 720m buffer\n• Polyester Blend: 1,500m buffer\n\n💡 Recommendation: Place fabric orders today to avoid production stoppages mid-week.\n\n*Forecast based on sample data and simplified consumption estimates.*`,
+    card: null
+  }),
+};
+
+function findDemoResponse(query) {
+  const q = query.toLowerCase();
+  if (q.includes('risk') || q.includes('delay') || q.includes('at risk')) return demoResponses.risk();
+  if (q.includes('fabric needed') || q.includes('fabric is needed') || q.includes('tx1042') && q.includes('fabric')) return demoResponses.fabricTx1042();
+  if (q.includes('fabric') || q.includes('stock') || q.includes('cotton') || q.includes('inventory') && !q.includes('forecast')) return demoResponses.fabric();
+  if (q.includes('payment') || q.includes('pending') || q.includes('collection') || q.includes('overdue')) return demoResponses.payment();
+  if (q.includes('tx1042') && (q.includes('profit') || q.includes('cost'))) return demoResponses.profit();
+  if (q.includes('tx1042')) return demoResponses.tx1042();
+  if (q.includes('profit') || q.includes('cost') || q.includes('margin')) return demoResponses.profit();
+  if (q.includes('production') || q.includes('completed') || q.includes('pieces') || q.includes('today')) return demoResponses.production();
+  if (q.includes('vendor') || q.includes('payable') || q.includes('supplier') || q.includes('dues')) return demoResponses.vendor();
+  if (q.includes('top vendor') || q.includes('best vendor') || q.includes('rating')) return demoResponses.topVendors();
+  if (q.includes('forecast') || q.includes('predict')) return demoResponses.forecast();
+  if (q.includes('என்ன') || q.includes('delay ஆகும்') || q.includes('tamil')) return demoResponses.tamil();
+  if (q.includes('factory') || q.includes('overall') || q.includes('summary') || q.includes('situation') || q.includes('enna')) return demoResponses.factory();
+
+  return {
+    text: `I found some relevant information based on your query "${query}". Let me suggest more specific queries:\n\n• "Which orders are at risk?"\n• "Cotton fabric stock status"\n• "Pending customer payments"\n• "TX1042 order details"\n• "Calculate profit from TX1042"\n• "Today's production summary"\n• "Vendor payment dues"\n\nTry one of these or ask in Tamil/Tanglish!\n\n*Demo mode — rule-based responses using sample data.*`,
+    card: null
+  };
+}
+
+function addDemoMsg(role, text, card) {
+  const msgs = document.getElementById('demoMsgs');
+  const formatted = text.replace(/\*\*(.*?)\*\*/g, '<strong>$1</strong>').replace(/\n/g, '<br>');
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  div.style.animation = 'fadeInUp 0.3s ease';
+  let cardHTML = card ? card.html : '';
+  div.innerHTML = `
+    <div class="chat-avatar ${role}">${role === 'ai' ? '✨' : '👤'}</div>
+    <div class="chat-bubble">${formatted}${cardHTML}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function showTyping() {
+  const msgs = document.getElementById('demoMsgs');
+  const div = document.createElement('div');
+  div.className = 'chat-msg ai';
+  div.id = 'typingIndicator';
+  div.innerHTML = `<div class="chat-avatar ai">✨</div><div class="chat-bubble"><div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div></div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function removeTyping() {
+  const el = document.getElementById('typingIndicator');
+  if (el) el.remove();
+}
+
+function askDemo(text) {
+  document.getElementById('demoInput').value = text;
+  sendDemoMsg();
+}
+
+function sendDemoMsg() {
+  const input = document.getElementById('demoInput');
+  const text = input.value.trim();
+  if (!text) return;
+  addDemoMsg('user', text);
+  input.value = '';
+  showTyping();
+  setTimeout(() => {
+    removeTyping();
+    const response = findDemoResponse(text);
+    addDemoMsg('ai', response.text, response.card);
+  }, 800 + Math.random() * 400);
+}
+
+function triggerDemoVoice() {
+  const btn = document.getElementById('micBtn');
+  btn.classList.add('active');
+  const demos = [
+    'Which orders are at risk today?',
+    'How much cotton fabric is available?',
+    'Show pending customer payments',
+    'TX1042 order details',
+    'Production completed today',
+    'Factory ku overall enna situation?',
+  ];
+  setTimeout(() => {
+    btn.classList.remove('active');
+    document.getElementById('demoInput').value = demos[Math.floor(Math.random() * demos.length)];
+    setTimeout(sendDemoMsg, 400);
+  }, 1500);
+}
+</script>
+</body>
+</html>

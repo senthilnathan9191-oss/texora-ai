@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login — TEXORA AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/texora.css"/>
+  <style>
+    .auth-page {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      position: relative;
+      background: radial-gradient(ellipse at center, rgba(37,99,235,0.08) 0%, transparent 60%);
+    }
+    .auth-card {
+      width: 100%; max-width: 420px; margin: 2rem;
+      background: var(--charcoal-800); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 20px; padding: 2.5rem; position: relative; overflow: hidden;
+    }
+    .auth-card::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 2px;
+      background: linear-gradient(90deg, var(--blue-600), var(--teal-500));
+    }
+    .auth-logo { display: flex; align-items: center; gap: 0.75rem; font-size: 1.3rem; font-weight: 800; justify-content: center; margin-bottom: 2rem; }
+    .auth-logo .logo-icon { width: 36px; height: 36px; background: linear-gradient(135deg, #2563eb, #14b8a6); border-radius: 9px; display: flex; align-items: center; justify-content: center; font-size: 1rem; font-weight: 900; box-shadow: 0 0 20px rgba(37,99,235,0.3); }
+    .auth-logo span { color: #60a5fa; }
+    .auth-title { font-size: 1.3rem; font-weight: 700; color: white; text-align: center; margin-bottom: 0.5rem; }
+    .auth-subtitle { font-size: 0.85rem; color: var(--gray-500); text-align: center; margin-bottom: 2rem; }
+    .auth-divider { display: flex; align-items: center; gap: 1rem; margin: 1.5rem 0; }
+    .auth-divider::before, .auth-divider::after { content: ''; flex: 1; height: 1px; background: rgba(255,255,255,0.08); }
+    .auth-divider span { font-size: 0.75rem; color: var(--gray-600); }
+    .auth-link { font-size: 0.85rem; color: var(--blue-400); text-align: center; display: block; margin-top: 1.5rem; }
+    .auth-link:hover { color: var(--blue-300); text-decoration: underline; }
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+
+<div class="auth-page">
+  <div class="auth-card">
+    <a href="index.html" class="auth-logo">
+      <div class="logo-icon">T</div>
+      TEXORA <span>AI</span>
+    </a>
+    <h1 class="auth-title">Welcome Back</h1>
+    <p class="auth-subtitle">Log in to access your TEXORA dashboard.</p>
+
+    <div style="background:rgba(37,99,235,0.07);border:1px solid rgba(37,99,235,0.15);border-radius:8px;padding:0.65rem 1rem;margin-bottom:1.5rem;font-size:0.78rem;color:var(--blue-400);">
+      ℹ This is a demo page. Authentication is not configured. Click "Login" to access the demo dashboard.
+    </div>
+
+    <form id="loginForm" onsubmit="return handleLogin(event)">
+      <div class="form-group">
+        <label class="form-label">Email Address</label>
+        <input type="email" class="form-input" id="loginEmail" placeholder="murugan@example.com" value="murugan@texorademo.com" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input type="password" class="form-input" id="loginPass" placeholder="Enter your password" value="demo12345" />
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
+        <label style="display:flex;align-items:center;gap:0.5rem;font-size:0.82rem;color:var(--gray-400);cursor:pointer;">
+          <input type="checkbox" checked style="accent-color:var(--blue-500);" /> Remember me
+        </label>
+        <a href="#" style="font-size:0.82rem;color:var(--blue-400);">Forgot password?</a>
+      </div>
+      <button type="submit" class="btn btn-primary btn-lg" style="width:100%;justify-content:center;">
+        Login to Dashboard
+      </button>
+    </form>
+
+    <div class="auth-divider"><span>OR</span></div>
+
+    <a href="dashboard.html" class="btn btn-secondary" style="width:100%;justify-content:center;">
+      Explore Demo Dashboard (No Login)
+    </a>
+
+    <a href="signup.html" class="auth-link">Don't have an account? <strong>Sign Up</strong></a>
+    <a href="index.html" class="auth-link" style="color:var(--gray-600);margin-top:0.75rem;">← Back to Website</a>
+  </div>
+</div>
+
+<script>
+function handleLogin(e) {
+  e.preventDefault();
+  window.location.href = 'dashboard.html';
+  return false;
+}
+</script>
+</body>
+</html>

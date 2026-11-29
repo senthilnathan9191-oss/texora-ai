@@ -1,0 +1,686 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>AI Intelligence — TEXORA AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/texora.css"/>
+  <style>
+    .brain-graph {
+      position: relative;
+      width: 100%;
+      height: 420px;
+      background: rgba(255,255,255,0.01);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 20px;
+      overflow: hidden;
+    }
+    .brain-node {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.4rem;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .brain-node:hover { transform: scale(1.1); }
+    .brain-bubble {
+      width: 56px; height: 56px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      border: 2px solid;
+    }
+    .brain-label {
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      white-space: nowrap;
+    }
+    .brain-center {
+      position: absolute;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      text-align: center;
+    }
+    .brain-center-icon {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--blue-600), var(--teal-500));
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2rem;
+      box-shadow: 0 0 60px rgba(37,99,235,0.3);
+      margin: 0 auto 0.5rem;
+    }
+    .brain-center-label {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--blue-400);
+    }
+
+    /* What-if */
+    .whatif-card {
+      background: var(--charcoal-800);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 1.75rem;
+    }
+    .whatif-input {
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 8px;
+      padding: 0.65rem 1rem;
+      color: white;
+      font-size: 0.875rem;
+      font-family: inherit;
+      outline: none;
+      width: 100%;
+    }
+    .whatif-result {
+      display: none;
+      margin-top: 1.25rem;
+      animation: fadeInUp 0.3s ease;
+    }
+    .whatif-result.show { display: block; }
+
+    /* Insight timeline */
+    .insight-timeline {
+      position: relative;
+      padding-left: 2rem;
+    }
+    .insight-timeline::before {
+      content: '';
+      position: absolute;
+      left: 0.65rem; top: 0; bottom: 0;
+      width: 2px;
+      background: rgba(37,99,235,0.2);
+    }
+    .insight-tl-item {
+      position: relative;
+      margin-bottom: 1.5rem;
+      padding: 1rem 1.25rem;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 10px;
+    }
+    .insight-tl-item::before {
+      content: '';
+      position: absolute;
+      left: -1.68rem; top: 1.1rem;
+      width: 12px; height: 12px;
+      border-radius: 50%;
+      background: var(--blue-500);
+      border: 2px solid var(--navy-950);
+    }
+    .insight-tl-item.warning::before { background: var(--amber-500); }
+    .insight-tl-item.danger::before { background: var(--red-500); }
+    .insight-tl-item.success::before { background: var(--green-500); }
+
+    .leak-table { width: 100%; border-collapse: collapse; }
+    .leak-table td { padding: 0.75rem 1rem; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.875rem; }
+    .leak-table tr:last-child td { border: none; }
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script>buildNav('ai-intelligence.html');</script>
+
+<!-- Page Header -->
+<div class="page-header">
+  <div class="container">
+    <div class="section-label">AI Intelligence</div>
+    <h1 class="section-title">The Brain Behind TEXORA.</h1>
+    <p class="section-subtitle" style="margin:0 auto;">TEXORA's AI isn't just a chatbot. It's a complete business intelligence layer that understands your factory, anticipates problems and helps you make smarter decisions.</p>
+  </div>
+</div>
+
+<!-- ═══════════ BUSINESS MEMORY GRAPH ═══════════ -->
+<section class="section">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Feature 1</div>
+      <h2 class="section-title">Business Memory Graph</h2>
+      <p style="color:var(--gray-400);max-width:640px;line-height:1.7;margin-bottom:3rem;">
+        Every entity in your business is connected. When you ask TEXORA about an order, it traces the complete chain — customer, materials, production, vendors, quality, dispatch and payment — and delivers answers with full context.
+      </p>
+    </div>
+
+    <div class="reveal" style="margin-bottom:3rem;">
+      <div class="brain-graph">
+        <!-- Center: TEXORA AI -->
+        <div class="brain-center">
+          <div class="brain-center-icon">🧠</div>
+          <div class="brain-center-label">TEXORA AI</div>
+          <div style="font-size:0.65rem;color:var(--gray-600);">Business Memory Graph</div>
+        </div>
+        <!-- Surrounding nodes -->
+        <div class="brain-node" style="top:8%;left:40%;">
+          <div class="brain-bubble" style="background:rgba(37,99,235,0.15);border-color:rgba(37,99,235,0.4);color:var(--blue-400);">📋</div>
+          <span class="brain-label">Orders</span>
+        </div>
+        <div class="brain-node" style="top:15%;right:12%;">
+          <div class="brain-bubble" style="background:rgba(20,184,166,0.15);border-color:rgba(20,184,166,0.4);color:var(--teal-400);">👤</div>
+          <span class="brain-label">Customers</span>
+        </div>
+        <div class="brain-node" style="top:38%;right:5%;">
+          <div class="brain-bubble" style="background:rgba(245,158,11,0.15);border-color:rgba(245,158,11,0.4);color:var(--amber-400);">📦</div>
+          <span class="brain-label">Inventory</span>
+        </div>
+        <div class="brain-node" style="bottom:15%;right:12%;">
+          <div class="brain-bubble" style="background:rgba(168,85,247,0.15);border-color:rgba(168,85,247,0.4);color:var(--purple-400);">🏭</div>
+          <span class="brain-label">Production</span>
+        </div>
+        <div class="brain-node" style="bottom:5%;left:40%;">
+          <div class="brain-bubble" style="background:rgba(239,68,68,0.15);border-color:rgba(239,68,68,0.4);color:var(--red-400);">✅</div>
+          <span class="brain-label">Quality</span>
+        </div>
+        <div class="brain-node" style="bottom:15%;left:12%;">
+          <div class="brain-bubble" style="background:rgba(37,99,235,0.15);border-color:rgba(37,99,235,0.4);color:var(--blue-400);">🚚</div>
+          <span class="brain-label">Dispatch</span>
+        </div>
+        <div class="brain-node" style="top:38%;left:5%;">
+          <div class="brain-bubble" style="background:rgba(20,184,166,0.15);border-color:rgba(20,184,166,0.4);color:var(--teal-400);">💰</div>
+          <span class="brain-label">Payments</span>
+        </div>
+        <div class="brain-node" style="top:15%;left:12%;">
+          <div class="brain-bubble" style="background:rgba(34,197,94,0.15);border-color:rgba(34,197,94,0.4);color:var(--green-400);">🤝</div>
+          <span class="brain-label">Vendors</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Example query -->
+    <div class="grid-2 reveal">
+      <div>
+        <h3 style="color:white;margin-bottom:1rem;">Example: "Tell me everything about TX1042"</h3>
+        <div class="insight-timeline">
+          <div class="insight-tl-item">
+            <div style="font-size:0.75rem;color:var(--blue-400);font-weight:700;margin-bottom:0.3rem;">👤 Customer</div>
+            <div style="font-size:0.875rem;color:var(--gray-200);">Chennai Exports Ltd — Order placed Nov 20, 2024</div>
+          </div>
+          <div class="insight-tl-item">
+            <div style="font-size:0.75rem;color:var(--blue-400);font-weight:700;margin-bottom:0.3rem;">📋 Order</div>
+            <div style="font-size:0.875rem;color:var(--gray-200);">1,200 Cotton T-Shirts — ₹2,22,000 — Deadline Dec 15</div>
+          </div>
+          <div class="insight-tl-item warning">
+            <div style="font-size:0.75rem;color:var(--amber-400);font-weight:700;margin-bottom:0.3rem;">📦 Material Issue</div>
+            <div style="font-size:0.875rem;color:var(--gray-200);">Cotton Pique: 180m in stock, 320m required. Shortfall of 140m.</div>
+          </div>
+          <div class="insight-tl-item warning">
+            <div style="font-size:0.75rem;color:var(--amber-400);font-weight:700;margin-bottom:0.3rem;">🏭 Production</div>
+            <div style="font-size:0.875rem;color:var(--gray-200);">68% complete (816 pieces). Rajan Stitching Works assigned. 384 pieces pending.</div>
+          </div>
+          <div class="insight-tl-item danger">
+            <div style="font-size:0.75rem;color:var(--red-400);font-weight:700;margin-bottom:0.3rem;">⚠ Delivery Risk</div>
+            <div style="font-size:0.875rem;color:var(--gray-200);">At current rate, delivery will be 3–4 days late. Deadline: Dec 15. <em style="color:var(--gray-600);">(Estimated)</em></div>
+          </div>
+          <div class="insight-tl-item">
+            <div style="font-size:0.75rem;color:var(--blue-400);font-weight:700;margin-bottom:0.3rem;">💰 Payment</div>
+            <div style="font-size:0.875rem;color:var(--gray-200);">Collected: ₹1,10,000 of ₹2,22,000. Balance: ₹1,12,000 outstanding.</div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 style="color:white;margin-bottom:1rem;">One question. Full business context.</h3>
+        <div class="card">
+          <div class="card-icon blue">🧠</div>
+          <h3>Connected Context</h3>
+          <p>TEXORA traces connections automatically. Asking about TX1042 surfaces the customer, materials, production status, vendor involvement, quality records and payment status — without you asking for each separately.</p>
+        </div>
+        <div class="card" style="margin-top:1rem;">
+          <div class="card-icon teal">🔗</div>
+          <h3>No Silos</h3>
+          <p>Traditional ERP systems store data in separate modules. TEXORA builds a knowledge graph where every record is linked — so your questions get complete, contextual answers.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ PROACTIVE INTELLIGENCE ═══════════ -->
+<section class="section" style="background:rgba(37,99,235,0.02);">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Feature 2</div>
+      <h2 class="section-title">Proactive Intelligence Engine</h2>
+      <p style="color:var(--gray-400);max-width:640px;line-height:1.7;margin-bottom:3rem;">
+        TEXORA doesn't wait for you to ask. It continuously monitors your business data and surfaces potential problems before they become costly — with the specific record, the reason it matters and the recommended action.
+      </p>
+    </div>
+
+    <div class="grid-2 reveal">
+      <div>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div class="alert alert-danger">
+            <span class="alert-icon">🚨</span>
+            <div class="alert-content">
+              <div class="alert-title">Fabric Shortage Detected — TX1042</div>
+              <div class="alert-desc">Cotton Pique stock (180m) is below the reserved quantity (320m). Production will stall in 2–3 days if not restocked. <em>Estimated timeline.</em></div>
+              <div style="margin-top:0.5rem;"><span class="badge badge-red">High Priority</span> <span style="font-size:0.72rem;color:var(--gray-600);">Detected automatically</span></div>
+            </div>
+          </div>
+          <div class="alert alert-warning">
+            <span class="alert-icon">⚠️</span>
+            <div class="alert-content">
+              <div class="alert-title">Delivery Risk — TX1045</div>
+              <div class="alert-desc">At current production rate (72% complete with 14 days to deadline), there is an estimated 1–2 day delay risk. <em>Prediction, not guaranteed.</em></div>
+              <div style="margin-top:0.5rem;"><span class="badge badge-amber">Medium Priority</span></div>
+            </div>
+          </div>
+          <div class="alert alert-info">
+            <span class="alert-icon">💰</span>
+            <div class="alert-content">
+              <div class="alert-title">Payment Overdue — Chennai Exports</div>
+              <div class="alert-desc">₹1,12,000 outstanding against TX1042. Payment was due 5 days ago. Send a reminder to maintain cash flow.</div>
+              <div style="margin-top:0.5rem;"><span class="badge badge-blue">Follow Up</span></div>
+            </div>
+          </div>
+          <div class="alert alert-success">
+            <span class="alert-icon">✅</span>
+            <div class="alert-content">
+              <div class="alert-title">Invoice Ready — TX1047</div>
+              <div class="alert-desc">School Uniform order is dispatched. Final invoice of ₹3,60,000 can be raised. Customer has a good payment history.</div>
+              <div style="margin-top:0.5rem;"><span class="badge badge-green">Action Available</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div>
+        <h3 style="color:white;margin-bottom:1.5rem;">What TEXORA monitors automatically:</h3>
+        <ul class="feature-list" style="margin-bottom:2rem;">
+          <li>Fabric and material shortages against active orders</li>
+          <li>Production rates versus delivery deadlines</li>
+          <li>Overdue customer payments</li>
+          <li>Vendor payments becoming due</li>
+          <li>Orders with below-expected profit margins</li>
+          <li>Material consumption higher than planned</li>
+          <li>Production bottlenecks at specific stages</li>
+          <li>Inventory items below minimum stock</li>
+          <li>Quality rejection rates above normal</li>
+        </ul>
+        <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.15);border-radius:10px;padding:1rem 1.25rem;">
+          <div style="font-size:0.8rem;color:var(--amber-400);font-weight:600;margin-bottom:0.3rem;">⚠ Important Note</div>
+          <div style="font-size:0.8rem;color:var(--gray-400);">All proactive alerts are predictions and estimates based on the data in the system. TEXORA clearly labels predictions as estimates, not guaranteed outcomes. Business decisions should always use human judgement.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ PROFIT LEAK DETECTIVE ═══════════ -->
+<section class="section">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Feature 3</div>
+      <h2 class="section-title">Profit Leak Detective</h2>
+      <p style="color:var(--gray-400);max-width:640px;line-height:1.7;margin-bottom:3rem;">
+        Revenue is easy to see. Actual profit after all costs — fabric, labour, job-work, rework, transport — is harder to track. TEXORA compares planned costs against actual costs and flags where money is leaking.
+      </p>
+    </div>
+
+    <div class="grid-2 reveal">
+      <div class="card">
+        <h3>Sample Cost Analysis — TX1042</h3>
+        <p style="margin-bottom:1.25rem;font-size:0.85rem;color:var(--gray-600);">These are illustrative figures from sample data.</p>
+        <table class="leak-table">
+          <tr>
+            <td style="color:var(--gray-400);">Order Revenue</td>
+            <td style="text-align:right;color:var(--green-400);font-weight:700;">₹2,22,000</td>
+          </tr>
+          <tr>
+            <td colspan="2" style="color:var(--gray-600);font-size:0.72rem;padding:0.4rem 1rem;">Expenses:</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);padding-left:1.5rem;">Fabric cost (actual)</td>
+            <td style="text-align:right;color:var(--red-400);">₹92,000 <span style="color:var(--amber-400);font-size:0.72rem;">↑ ₹7,000 over plan</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);padding-left:1.5rem;">Labour cost</td>
+            <td style="text-align:right;color:var(--red-400);">₹42,000</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);padding-left:1.5rem;">Job-work (stitching)</td>
+            <td style="text-align:right;color:var(--red-400);">₹28,000</td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);padding-left:1.5rem;">Rework cost</td>
+            <td style="text-align:right;color:var(--red-400);">₹4,500 <span style="color:var(--amber-400);font-size:0.72rem;">⚠ Unexpected</span></td>
+          </tr>
+          <tr>
+            <td style="color:var(--gray-400);padding-left:1.5rem;">Transport</td>
+            <td style="text-align:right;color:var(--red-400);">₹6,000</td>
+          </tr>
+          <tr style="border-top:1px solid rgba(255,255,255,0.1);">
+            <td style="color:white;font-weight:700;">Total Expenses</td>
+            <td style="text-align:right;color:var(--red-400);font-weight:700;">₹1,72,500</td>
+          </tr>
+          <tr style="background:rgba(34,197,94,0.05);">
+            <td style="color:white;font-weight:800;">Estimated Profit</td>
+            <td style="text-align:right;color:var(--green-400);font-weight:800;">₹49,500 (22.3%)</td>
+          </tr>
+          <tr>
+            <td style="color:var(--amber-400);font-size:0.8rem;" colspan="2">⚠ Originally projected: ₹67,000 (30.2%). Profit reduced by ₹17,500 due to excess fabric waste and rework.</td>
+          </tr>
+        </table>
+      </div>
+      <div>
+        <h3 style="color:white;margin-bottom:1.25rem;">Common profit leaks TEXORA detects:</h3>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div class="card" style="padding:1rem 1.25rem;flex-direction:row;align-items:flex-start;gap:1rem;">
+            <span style="font-size:1.2rem;">🧵</span>
+            <div>
+              <div style="font-size:0.875rem;font-weight:700;color:white;margin-bottom:0.3rem;">Excess Fabric Consumption</div>
+              <div style="font-size:0.8rem;color:var(--gray-500);">Actual fabric usage higher than planned. Caused by poor cutting efficiency or high rejection rate.</div>
+            </div>
+          </div>
+          <div class="card" style="padding:1rem 1.25rem;flex-direction:row;align-items:flex-start;gap:1rem;">
+            <span style="font-size:1.2rem;">🔄</span>
+            <div>
+              <div style="font-size:0.875rem;font-weight:700;color:white;margin-bottom:0.3rem;">Repeated Rework</div>
+              <div style="font-size:0.8rem;color:var(--gray-500);">Multiple rework cycles for the same order add hidden labour and material costs.</div>
+            </div>
+          </div>
+          <div class="card" style="padding:1rem 1.25rem;flex-direction:row;align-items:flex-start;gap:1rem;">
+            <span style="font-size:1.2rem;">📈</span>
+            <div>
+              <div style="font-size:0.875rem;font-weight:700;color:white;margin-bottom:0.3rem;">Job-Work Cost Creep</div>
+              <div style="font-size:0.8rem;color:var(--gray-500);">Job-work costs increasing across orders without a corresponding price increase.</div>
+            </div>
+          </div>
+          <div class="card" style="padding:1rem 1.25rem;flex-direction:row;align-items:flex-start;gap:1rem;">
+            <span style="font-size:1.2rem;">🚛</span>
+            <div>
+              <div style="font-size:0.875rem;font-weight:700;color:white;margin-bottom:0.3rem;">Unexpected Transport Costs</div>
+              <div style="font-size:0.8rem;color:var(--gray-500);">Rush deliveries and multiple trips add transport costs not included in original pricing.</div>
+            </div>
+          </div>
+        </div>
+        <div style="margin-top:1rem;padding:1rem;background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.15);border-radius:8px;">
+          <div style="font-size:0.78rem;color:var(--amber-400);">ℹ All cost analyses shown use sample data for illustration. Actual profit calculations depend on the accuracy of data entered into the system.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ WHAT-IF SIMULATOR ═══════════ -->
+<section class="section" style="background:rgba(20,184,166,0.02);">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Feature 4</div>
+      <h2 class="section-title">What-If Simulator</h2>
+      <p style="color:var(--gray-400);max-width:640px;line-height:1.7;margin-bottom:3rem;">
+        Before making a major decision, test the impact. The What-If Simulator helps you explore scenarios and understand the estimated effect on production, costs and profitability — clearly marked as projections.
+      </p>
+    </div>
+
+    <div class="grid-2 reveal">
+      <div class="whatif-card">
+        <h3 style="color:white;font-size:1rem;margin-bottom:1.25rem;">Try a Scenario</h3>
+        
+        <div class="form-group">
+          <label class="form-label">Scenario Type</label>
+          <select class="form-select" id="scenarioType" onchange="updateScenarioParams()">
+            <option value="new-order">Accept a new order</option>
+            <option value="fabric-price">Fabric price increases</option>
+            <option value="new-vendor">Move to a new vendor</option>
+            <option value="deadline-change">Change delivery deadline</option>
+          </select>
+        </div>
+
+        <div id="scenarioParams">
+          <div class="form-group">
+            <label class="form-label">Order Size (pieces)</label>
+            <input type="number" class="whatif-input" id="simInput1" value="500" placeholder="500" />
+          </div>
+          <div class="form-group">
+            <label class="form-label">Product Type</label>
+            <input type="text" class="whatif-input" id="simInput2" value="Cotton T-Shirts" placeholder="e.g. Cotton T-Shirts" />
+          </div>
+        </div>
+
+        <button class="btn btn-primary" onclick="runSimulation()" style="width:100%;justify-content:center;margin-top:0.5rem;">Run Simulation</button>
+
+        <div class="whatif-result" id="simResult">
+          <div style="border-top:1px solid rgba(255,255,255,0.08);padding-top:1.25rem;margin-top:1.25rem;">
+            <div style="font-size:0.75rem;font-weight:700;color:var(--amber-400);margin-bottom:1rem;">⚠ PROJECTION — Not actual data. Estimates only.</div>
+            <div id="simResultContent"></div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <h3 style="color:white;margin-bottom:1.25rem;">Sample Scenarios:</h3>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div class="card" style="padding:1.25rem;cursor:pointer;" onclick="quickSim('new-order')">
+            <div style="font-size:0.875rem;font-weight:700;color:white;margin-bottom:0.3rem;">📋 New 500-piece order</div>
+            <div style="font-size:0.8rem;color:var(--gray-500);">Can we take on another order? What's the capacity impact?</div>
+          </div>
+          <div class="card" style="padding:1.25rem;cursor:pointer;" onclick="quickSim('fabric-price')">
+            <div style="font-size:0.875rem;font-weight:700;color:white;margin-bottom:0.3rem;">💸 Fabric prices rise 5%</div>
+            <div style="font-size:0.8rem;color:var(--gray-500);">How much does a 5% price increase affect order profitability?</div>
+          </div>
+          <div class="card" style="padding:1.25rem;cursor:pointer;" onclick="quickSim('deadline-change')">
+            <div style="font-size:0.875rem;font-weight:700;color:white;margin-bottom:0.3rem;">📅 Delay TX1042 by 7 days</div>
+            <div style="font-size:0.8rem;color:var(--gray-500);">What is the impact of requesting an extension on TX1042?</div>
+          </div>
+        </div>
+        <div style="margin-top:1.25rem;padding:1rem;background:rgba(37,99,235,0.07);border:1px solid rgba(37,99,235,0.15);border-radius:8px;">
+          <div style="font-size:0.78rem;color:var(--blue-400);">ℹ All What-If simulations use sample data and simplified calculations. These are illustrative projections to help decision-making. They do not reflect actual future outcomes.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ VOICE AI FEATURES ═══════════ -->
+<section class="section">
+  <div class="container">
+    <div class="reveal">
+      <div class="section-label">Feature 5</div>
+      <h2 class="section-title">Voice-First AI Interface</h2>
+      <p style="color:var(--gray-400);max-width:640px;line-height:1.7;margin-bottom:3rem;">
+        The most natural interface for a busy factory owner: your voice. TEXORA understands natural instructions in Tamil, Tanglish and English, extracts structured data and responds intelligently — without you needing to navigate menus.
+      </p>
+    </div>
+
+    <div class="grid-3 reveal">
+      <div class="card">
+        <div class="card-icon blue">🎤</div>
+        <h3>Natural Language</h3>
+        <p>No need to learn commands. Say "Create order for 500 T-shirts for Chennai Exports, delivery December 20" and TEXORA creates the structured record.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon teal">🌐</div>
+        <h3>Tamil & Tanglish</h3>
+        <p>Designed for Indian manufacturers. TEXORA understands Tamil commands, Tanglish (Tamil-English mix) and English — whatever feels natural to you.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon amber">✅</div>
+        <h3>Confirmation Before Action</h3>
+        <p>Before creating or modifying important records, TEXORA reads back what it understood and asks for confirmation. No accidental changes.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon green">📝</div>
+        <h3>Structured Extraction</h3>
+        <p>Speech is converted to structured data: customer name, quantity, deadline, fabric type — all extracted automatically and stored correctly.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon purple">💬</div>
+        <h3>Conversation History</h3>
+        <p>TEXORA remembers the conversation context. Ask a follow-up question and it understands what you're referring to — no need to repeat yourself.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon red">🔒</div>
+        <h3>Voice Privacy</h3>
+        <p>Clear microphone status indicator. Explicit consent before recording. Configurable audio retention. You control your voice data completely.</p>
+      </div>
+    </div>
+
+    <div class="reveal" style="margin-top:3rem;">
+      <h3 style="color:white;margin-bottom:1.5rem;text-align:center;">Sample Voice Commands</h3>
+      <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;max-width:800px;margin:0 auto;">
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:1rem;">
+          <div style="font-size:0.72rem;color:var(--gray-600);margin-bottom:0.5rem;font-weight:600;">ORDER CREATION</div>
+          <div style="font-size:0.875rem;color:var(--blue-400);font-style:italic;">"TEXORA, create a new order for 500 T-shirts for Chennai Exports, delivery by December 20."</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:1rem;">
+          <div style="font-size:0.72rem;color:var(--gray-600);margin-bottom:0.5rem;font-weight:600;">INVENTORY QUERY</div>
+          <div style="font-size:0.875rem;color:var(--teal-400);font-style:italic;">"How much black cotton fabric is available right now?"</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:1rem;">
+          <div style="font-size:0.72rem;color:var(--gray-600);margin-bottom:0.5rem;font-weight:600;">TAMIL QUERY</div>
+          <div style="font-size:0.875rem;color:var(--purple-400);font-style:italic;">"TEXORA, எந்த orders delay ஆகும்?"</div>
+        </div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.07);border-radius:10px;padding:1rem;">
+          <div style="font-size:0.72rem;color:var(--gray-600);margin-bottom:0.5rem;font-weight:600;">TANGLISH</div>
+          <div style="font-size:0.875rem;color:var(--amber-400);font-style:italic;">"Factory ku overall enna situation? Orders ellam okay-va?"</div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:1.5rem;">
+        <a href="ai-demo.html" class="btn btn-primary btn-lg">Experience the Interactive Demo</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- CTA -->
+<section class="section-sm">
+  <div class="container">
+    <div class="cta-section reveal">
+      <div style="position:relative;z-index:2;">
+        <h2 style="color:white;margin-bottom:1rem;">Ready to See TEXORA Intelligence in Action?</h2>
+        <p style="color:var(--gray-400);max-width:560px;margin:0 auto 2rem;">Try the interactive AI demo, explore the dashboard and see how connected intelligence transforms garment manufacturing.</p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+          <a href="ai-demo.html" class="btn btn-primary btn-lg">Experience AI Demo</a>
+          <a href="dashboard.html" class="btn btn-secondary btn-lg">Open Dashboard</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+buildFooter();
+initScrollReveal();
+
+// What-if simulator
+function updateScenarioParams() {
+  const type = document.getElementById('scenarioType').value;
+  const params = {
+    'new-order': `<div class="form-group"><label class="form-label">Order Size (pieces)</label><input type="number" class="whatif-input" id="simInput1" value="500"/></div><div class="form-group"><label class="form-label">Product Type</label><input type="text" class="whatif-input" id="simInput2" value="Cotton T-Shirts"/></div>`,
+    'fabric-price': `<div class="form-group"><label class="form-label">Price Increase (%)</label><input type="number" class="whatif-input" id="simInput1" value="5"/></div><div class="form-group"><label class="form-label">Fabric Type</label><input type="text" class="whatif-input" id="simInput2" value="All fabrics"/></div>`,
+    'new-vendor': `<div class="form-group"><label class="form-label">New Job-work Rate (₹/piece)</label><input type="number" class="whatif-input" id="simInput1" value="28"/></div><div class="form-group"><label class="form-label">Vendor Name</label><input type="text" class="whatif-input" id="simInput2" value="New Vendor"/></div>`,
+    'deadline-change': `<div class="form-group"><label class="form-label">Order</label><input type="text" class="whatif-input" id="simInput1" value="TX1042"/></div><div class="form-group"><label class="form-label">Extension (days)</label><input type="number" class="whatif-input" id="simInput2" value="7"/></div>`,
+  };
+  document.getElementById('scenarioParams').innerHTML = params[type] || params['new-order'];
+}
+
+function runSimulation() {
+  const type = document.getElementById('scenarioType').value;
+  const v1 = document.getElementById('simInput1').value;
+  const v2 = document.getElementById('simInput2').value;
+  
+  const results = {
+    'new-order': `<div style="display:flex;flex-direction:column;gap:0.75rem;">
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <span style="color:var(--gray-400);font-size:0.85rem;">Current production capacity used</span>
+        <span style="color:white;font-weight:700;">~75%</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <span style="color:var(--gray-400);font-size:0.85rem;">Estimated capacity after new order</span>
+        <span style="color:var(--amber-400);font-weight:700;">~95% (near full)</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <span style="color:var(--gray-400);font-size:0.85rem;">Additional fabric required</span>
+        <span style="color:white;font-weight:700;">~${Math.round(v1 * 0.9)}m</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <span style="color:var(--gray-400);font-size:0.85rem;">Estimated order revenue</span>
+        <span style="color:var(--green-400);font-weight:700;">₹${(v1 * 185).toLocaleString()}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;">
+        <span style="color:var(--gray-400);font-size:0.85rem;">Risk to existing order deadlines</span>
+        <span style="color:var(--amber-400);font-weight:700;">Medium — monitor TX1042</span>
+      </div>
+      <div style="color:var(--blue-400);font-size:0.8rem;margin-top:0.5rem;">💡 Recommendation: Order is feasible if you source additional fabric within 3 days. Existing deadline risks remain.</div>
+    </div>`,
+    'fabric-price': `<div style="display:flex;flex-direction:column;gap:0.75rem;">
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <span style="color:var(--gray-400);font-size:0.85rem;">Current avg fabric cost per order</span>
+        <span style="color:white;font-weight:700;">₹85,000</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <span style="color:var(--gray-400);font-size:0.85rem;">Increased cost (at ${v1}% rise)</span>
+        <span style="color:var(--red-400);font-weight:700;">₹${Math.round(85000 * (1 + v1/100)).toLocaleString()}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <span style="color:var(--gray-400);font-size:0.85rem;">Impact on TX1042 profit</span>
+        <span style="color:var(--red-400);font-weight:700;">-₹${Math.round(85000 * v1/100).toLocaleString()}</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;">
+        <span style="color:var(--gray-400);font-size:0.85rem;">Orders affected</span>
+        <span style="color:var(--amber-400);font-weight:700;">All 6 active orders</span>
+      </div>
+      <div style="color:var(--blue-400);font-size:0.8rem;margin-top:0.5rem;">💡 Consider adding a material escalation clause for new orders or renegotiating pricing with customers.</div>
+    </div>`,
+    'deadline-change': `<div style="display:flex;flex-direction:column;gap:0.75rem;">
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <span style="color:var(--gray-400);font-size:0.85rem;">Current deadline (${v1})</span>
+        <span style="color:white;font-weight:700;">Dec 15, 2024</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <span style="color:var(--gray-400);font-size:0.85rem;">New deadline (+${v2} days)</span>
+        <span style="color:var(--green-400);font-weight:700;">Dec ${15 + parseInt(v2)}, 2024</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <span style="color:var(--gray-400);font-size:0.85rem;">Production feasibility</span>
+        <span style="color:var(--green-400);font-weight:700;">Feasible ✅</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;">
+        <span style="color:var(--gray-400);font-size:0.85rem;">Customer relationship risk</span>
+        <span style="color:var(--amber-400);font-weight:700;">Medium</span>
+      </div>
+      <div style="color:var(--blue-400);font-size:0.8rem;margin-top:0.5rem;">💡 Contact customer promptly. A 7-day extension brings fabric sourcing pressure down significantly.</div>
+    </div>`,
+    'new-vendor': `<div style="display:flex;flex-direction:column;gap:0.75rem;">
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <span style="color:var(--gray-400);font-size:0.85rem;">New rate vs current (₹32/piece)</span>
+        <span style="color:${v1 < 32 ? 'var(--green-400)' : 'var(--red-400)'};font-weight:700;">₹${v1}/piece (${v1 < 32 ? 'saving' : 'costing'} ₹${Math.abs(32 - v1)}/pc)</span>
+      </div>
+      <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);">
+        <span style="color:var(--gray-400);font-size:0.85rem;">Saving on current batch (5,000 pcs)</span>
+        <span style="color:${v1 < 32 ? 'var(--green-400)' : 'var(--red-400)'};font-weight:700;">₹${((32 - v1) * 5000).toLocaleString()}</span>
+      </div>
+      <div style="color:var(--amber-400);font-size:0.8rem;margin-top:0.5rem;">⚠ Switching vendors mid-production carries quality and reliability risks. Test with a small batch first.</div>
+    </div>`,
+  };
+
+  document.getElementById('simResultContent').innerHTML = results[type] || results['new-order'];
+  document.getElementById('simResult').classList.add('show');
+}
+
+function quickSim(type) {
+  document.getElementById('scenarioType').value = type;
+  updateScenarioParams();
+  setTimeout(runSimulation, 100);
+}
+</script>
+</body>
+</html>

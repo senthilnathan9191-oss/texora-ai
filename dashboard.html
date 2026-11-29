@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>TEXORA AI — Dashboard Demo</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/texora.css"/>
+  <style>
+    body { overflow: hidden; height: 100vh; }
+    .dash-layout { display: flex; height: 100vh; overflow: hidden; }
+    .sidebar {
+      width: 240px; min-width: 240px;
+      background: var(--navy-900);
+      border-right: 1px solid rgba(255,255,255,0.06);
+      display: flex; flex-direction: column;
+      overflow-y: auto; z-index: 50;
+      transition: transform 0.3s;
+    }
+    .sidebar-logo {
+      padding: 1.25rem;
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      display: flex; align-items: center; gap: 0.75rem;
+      font-size: 1.1rem; font-weight: 800; letter-spacing: -0.02em;
+    }
+    .sidebar-logo .logo-icon {
+      width: 32px; height: 32px;
+      background: linear-gradient(135deg, #2563eb, #14b8a6);
+      border-radius: 8px; display: flex; align-items: center;
+      justify-content: center; font-size: 0.9rem; font-weight: 900;
+      box-shadow: 0 0 15px rgba(37,99,235,0.3);
+    }
+    .sidebar-logo span { color: #60a5fa; }
+    .sidebar-company {
+      padding: 0.9rem 1.25rem;
+      border-bottom: 1px solid rgba(255,255,255,0.04);
+    }
+    .sidebar-company .co-name { font-size: 0.8rem; font-weight: 700; color: white; margin-bottom: 0.15rem; }
+    .sidebar-company .co-sub { font-size: 0.68rem; color: var(--gray-600); }
+    .sidebar-sec { padding: 0.75rem 1.25rem 0.3rem; font-size: 0.63rem; font-weight: 700; color: var(--gray-700); text-transform: uppercase; letter-spacing: 0.08em; }
+    .sidebar-nav { flex: 1; padding: 0.4rem 0; }
+    .nav-item {
+      display: flex; align-items: center; gap: 0.6rem;
+      padding: 0.55rem 1.25rem; cursor: pointer;
+      color: var(--gray-500); font-size: 0.82rem; font-weight: 500;
+      transition: all 0.15s; position: relative;
+      border: none; background: none; width: 100%;
+      text-align: left; font-family: inherit;
+    }
+    .nav-item:hover { color: var(--gray-200); background: rgba(255,255,255,0.03); }
+    .nav-item.active { color: white; background: rgba(37,99,235,0.12); }
+    .nav-item.active::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--blue-500); border-radius: 0 2px 2px 0; }
+    .nav-icon { font-size: 0.95rem; width: 18px; text-align: center; }
+    .nav-badge { margin-left: auto; background: rgba(239,68,68,0.2); color: var(--red-400); border-radius: 100px; padding: 0.1rem 0.45rem; font-size: 0.63rem; font-weight: 700; }
+    .nav-badge.b { background: rgba(37,99,235,0.2); color: var(--blue-400); }
+    .sidebar-bottom { padding: 1rem 1.25rem; border-top: 1px solid rgba(255,255,255,0.06); }
+    .main-area { flex: 1; overflow-y: auto; display: flex; flex-direction: column; }
+    .topbar {
+      background: rgba(4,11,26,0.95); backdrop-filter: blur(10px);
+      border-bottom: 1px solid rgba(255,255,255,0.06);
+      padding: 0.85rem 1.75rem; display: flex; align-items: center;
+      justify-content: space-between; position: sticky; top: 0; z-index: 20; flex-shrink: 0;
+    }
+    .topbar-left { display: flex; flex-direction: column; gap: 0.08rem; }
+    .topbar-title { font-size: 0.95rem; font-weight: 700; color: white; }
+    .topbar-sub { font-size: 0.72rem; color: var(--gray-600); }
+    .topbar-right { display: flex; align-items: center; gap: 0.75rem; }
+    .topbar-search {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 7px; padding: 0.45rem 0.85rem; color: white;
+      font-size: 0.78rem; font-family: inherit; outline: none; width: 180px;
+    }
+    .topbar-search:focus { border-color: rgba(37,99,235,0.4); }
+    .topbar-search::placeholder { color: var(--gray-700); }
+    .topbar-btn {
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 7px; padding: 0.45rem 0.7rem; color: var(--gray-400);
+      cursor: pointer; font-size: 0.8rem; display: flex; align-items: center;
+      gap: 0.35rem; transition: all 0.2s; font-family: inherit;
+    }
+    .topbar-btn:hover { background: rgba(255,255,255,0.08); color: white; }
+    .avatar {
+      width: 30px; height: 30px; background: linear-gradient(135deg, #2563eb, #14b8a6);
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+      font-size: 0.72rem; font-weight: 700; cursor: pointer;
+    }
+    .mob-toggle { display: none; background: none; border: 1px solid rgba(255,255,255,0.1); color: white; padding: 0.35rem 0.65rem; border-radius: 6px; cursor: pointer; font-size: 0.8rem; font-family: inherit; }
+    .content { padding: 1.5rem 1.75rem; flex: 1; }
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* KPI grid */
+    .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem; }
+    .kpi-card {
+      background: var(--charcoal-800); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 11px; padding: 1.1rem; position: relative; overflow: hidden; transition: all 0.2s;
+    }
+    .kpi-card:hover { border-color: rgba(37,99,235,0.2); transform: translateY(-1px); }
+    .kpi-card::after { content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 2px; }
+    .kpi-card.kc-blue::after { background: var(--blue-500); }
+    .kpi-card.kc-teal::after { background: var(--teal-500); }
+    .kpi-card.kc-amber::after { background: var(--amber-500); }
+    .kpi-card.kc-green::after { background: var(--green-500); }
+    .kpi-card.kc-red::after { background: var(--red-500); }
+    .kpi-card.kc-purple::after { background: var(--purple-500); }
+    .kpi-label { font-size: 0.7rem; color: var(--gray-500); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem; }
+    .kpi-value { font-size: 1.6rem; font-weight: 800; color: white; line-height: 1; margin-bottom: 0.3rem; }
+    .kpi-change { font-size: 0.7rem; color: var(--gray-500); }
+    .kpi-change.up { color: var(--green-400); }
+    .kpi-change.down { color: var(--red-400); }
+    .kpi-change.warn { color: var(--amber-400); }
+    .kpi-icon { position: absolute; top: 0.9rem; right: 0.9rem; font-size: 1.3rem; opacity: 0.25; }
+
+    /* Charts row */
+    .chart-row { display: grid; grid-template-columns: 2fr 1fr; gap: 1rem; margin-bottom: 1.5rem; }
+    .chart-card {
+      background: var(--charcoal-800); border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 11px; padding: 1.1rem;
+    }
+    .chart-title { font-size: 0.82rem; font-weight: 700; color: white; margin-bottom: 1rem; display: flex; align-items: center; justify-content: space-between; }
+    .chart-title span { color: var(--gray-500); font-size: 0.72rem; font-weight: 400; }
+
+    /* Progress bar */
+    .prog-item { margin-bottom: 0.9rem; }
+    .prog-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.35rem; }
+    .prog-name { font-size: 0.8rem; font-weight: 600; color: white; }
+    .prog-meta { font-size: 0.72rem; color: var(--gray-500); }
+    .prog-pct { font-size: 0.75rem; font-weight: 700; color: white; }
+    .prog-bar { height: 7px; background: rgba(255,255,255,0.08); border-radius: 3px; overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 3px; transition: width 1s ease; }
+
+    /* Table */
+    .dtable-wrap { background: var(--charcoal-800); border: 1px solid rgba(255,255,255,0.07); border-radius: 11px; overflow: hidden; margin-bottom: 1.5rem; }
+    .dtable-hdr { padding: 0.9rem 1.1rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.06); }
+    .dtable-title { font-size: 0.85rem; font-weight: 700; color: white; }
+
+    /* Insight card */
+    .ins-card { border-radius: 9px; padding: 0.9rem 1.1rem; margin-bottom: 0.65rem; display: flex; gap: 0.9rem; align-items: flex-start; transition: all 0.2s; }
+    .ins-card:hover { transform: translateX(2px); }
+    .ins-card.warning { background: rgba(245,158,11,0.07); border: 1px solid rgba(245,158,11,0.15); }
+    .ins-card.danger { background: rgba(239,68,68,0.07); border: 1px solid rgba(239,68,68,0.15); }
+    .ins-card.info { background: rgba(37,99,235,0.07); border: 1px solid rgba(37,99,235,0.15); }
+    .ins-card.success { background: rgba(34,197,94,0.07); border: 1px solid rgba(34,197,94,0.15); }
+    .ins-icon { font-size: 1rem; flex-shrink: 0; }
+    .ins-title { font-size: 0.82rem; font-weight: 700; color: white; margin-bottom: 0.25rem; }
+    .ins-desc { font-size: 0.77rem; color: var(--gray-400); line-height: 1.5; }
+    .ins-order { font-size: 0.7rem; color: var(--blue-400); font-weight: 600; margin-top: 0.4rem; }
+
+    /* Chat */
+    .chat-container { display: flex; flex-direction: column; }
+    .chat-msgs { 
+      height: calc(100vh - 320px); min-height: 300px;
+      overflow-y: auto; padding: 1rem;
+      display: flex; flex-direction: column; gap: 0.9rem;
+      background: rgba(255,255,255,0.01); border-radius: 10px;
+      border: 1px solid rgba(255,255,255,0.06);
+    }
+    .chat-input-row { display: flex; gap: 0.65rem; margin-top: 1rem; align-items: center; }
+
+    /* Settings */
+    .set-section { background: var(--charcoal-800); border: 1px solid rgba(255,255,255,0.07); border-radius: 11px; overflow: hidden; margin-bottom: 1.25rem; }
+    .set-hdr { padding: 0.9rem 1.25rem; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 0.85rem; font-weight: 700; color: white; }
+    .set-row { padding: 0.9rem 1.25rem; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid rgba(255,255,255,0.04); }
+    .set-row:last-child { border: none; }
+    .set-label { font-size: 0.85rem; color: var(--gray-300); font-weight: 500; }
+    .set-desc { font-size: 0.72rem; color: var(--gray-600); margin-top: 0.1rem; }
+    .toggle { width: 42px; height: 22px; background: rgba(255,255,255,0.1); border-radius: 11px; position: relative; cursor: pointer; transition: background 0.2s; border: none; flex-shrink: 0; }
+    .toggle.on { background: var(--blue-600); }
+    .toggle::after { content: ''; position: absolute; width: 16px; height: 16px; background: white; border-radius: 50%; top: 3px; left: 3px; transition: transform 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.3); }
+    .toggle.on::after { transform: translateX(20px); }
+
+    /* Finance */
+    .fin-row { display: grid; grid-template-columns: repeat(3,1fr); gap: 1rem; margin-bottom: 1.25rem; }
+    .fin-card { background: var(--charcoal-800); border: 1px solid rgba(255,255,255,0.07); border-radius: 11px; padding: 1.25rem; }
+    .fin-label { font-size: 0.7rem; color: var(--gray-500); font-weight: 600; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.4rem; }
+    .fin-val { font-size: 1.75rem; font-weight: 800; line-height: 1; }
+    .fin-sub { font-size: 0.75rem; color: var(--gray-500); margin-top: 0.3rem; }
+
+    /* Workforce cards */
+    .wf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px,1fr)); gap: 1rem; }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(2,1fr); }
+      .chart-row { grid-template-columns: 1fr; }
+      .fin-row { grid-template-columns: repeat(2,1fr); }
+    }
+    @media (max-width: 768px) {
+      .sidebar { position: fixed; left: 0; top: 0; bottom: 0; transform: translateX(-100%); z-index: 100; }
+      .sidebar.open { transform: translateX(0); }
+      .mob-toggle { display: block; }
+      .content { padding: 1rem; }
+      .topbar { padding: 0.75rem 1rem; }
+      .topbar-search { display: none; }
+    }
+    @media (max-width: 480px) {
+      .kpi-grid { grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+      .fin-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+
+<div class="dash-layout">
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">T</div>
+      TEXORA <span>AI</span>
+    </div>
+    <div class="sidebar-company">
+      <div class="co-name">Murugan Garments Pvt Ltd</div>
+      <div class="co-sub">Tiruppur, Tamil Nadu · Demo Mode</div>
+    </div>
+    <nav class="sidebar-nav">
+      <div class="sidebar-sec">Main</div>
+      <button class="nav-item active" onclick="switchPanel('overview',this)">
+        <span class="nav-icon">🏠</span> Overview
+      </button>
+      <button class="nav-item" onclick="switchPanel('ai',this)">
+        <span class="nav-icon">✨</span> AI Assistant
+        <span class="nav-badge b">AI</span>
+      </button>
+      <div class="sidebar-sec">Operations</div>
+      <button class="nav-item" onclick="switchPanel('orders',this)">
+        <span class="nav-icon">📋</span> Orders
+        <span class="nav-badge">2</span>
+      </button>
+      <button class="nav-item" onclick="switchPanel('inventory',this)">
+        <span class="nav-icon">📦</span> Inventory
+        <span class="nav-badge">3</span>
+      </button>
+      <button class="nav-item" onclick="switchPanel('production',this)">
+        <span class="nav-icon">🏭</span> Production
+      </button>
+      <button class="nav-item" onclick="switchPanel('vendors',this)">
+        <span class="nav-icon">🤝</span> Vendors
+      </button>
+      <button class="nav-item" onclick="switchPanel('workforce',this)">
+        <span class="nav-icon">👥</span> Workforce
+      </button>
+      <button class="nav-item" onclick="switchPanel('quality',this)">
+        <span class="nav-icon">✅</span> Quality Control
+      </button>
+      <button class="nav-item" onclick="switchPanel('dispatch',this)">
+        <span class="nav-icon">🚚</span> Dispatch
+      </button>
+      <div class="sidebar-sec">Intelligence</div>
+      <button class="nav-item" onclick="switchPanel('finance',this)">
+        <span class="nav-icon">💰</span> Finance
+      </button>
+      <button class="nav-item" onclick="switchPanel('bi',this)">
+        <span class="nav-icon">🧠</span> Business Intelligence
+      </button>
+      <button class="nav-item" onclick="switchPanel('pulse',this)">
+        <span class="nav-icon">📊</span> Factory Pulse
+      </button>
+      <div class="sidebar-sec">Account</div>
+      <button class="nav-item" onclick="switchPanel('trust',this)">
+        <span class="nav-icon">🔒</span> TEXORA Trust
+      </button>
+      <button class="nav-item" onclick="switchPanel('settings',this)">
+        <span class="nav-icon">⚙️</span> Settings
+      </button>
+    </nav>
+    <div class="sidebar-bottom">
+      <a href="index.html" class="btn btn-secondary btn-sm" style="width:100%;justify-content:center;font-size:0.8rem;">← Back to Website</a>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main-area">
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-title" id="topbarTitle">Factory Overview</div>
+        <div class="topbar-sub">Sunday, 1 December 2024 · Demo Mode</div>
+      </div>
+      <div class="topbar-right">
+        <button class="mob-toggle" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+        <input class="topbar-search" placeholder="🔍 Search orders…" id="globalSearch" oninput="handleGlobalSearch(this.value)" />
+        <button class="topbar-btn" onclick="switchPanel('ai',document.querySelector('[onclick*=&quot;ai&quot;]'))">✨ AI</button>
+        <div class="avatar" title="Murugan R — Owner">MR</div>
+      </div>
+    </div>
+
+    <div class="content">
+
+      <!-- ====== OVERVIEW ====== -->
+      <div class="panel active" id="panel-overview">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+          <div>
+            <h2 style="color:white;font-size:1.2rem;margin-bottom:0.15rem;">Good Morning, Murugan 👋</h2>
+            <p style="color:var(--gray-500);font-size:0.82rem;">Here's your factory summary for today.</p>
+          </div>
+          <button class="btn btn-primary btn-sm" onclick="switchPanel('ai',document.querySelectorAll('.nav-item')[1])">✨ Ask TEXORA</button>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card kc-blue"><div class="kpi-icon">📋</div><div class="kpi-label">Active Orders</div><div class="kpi-value">6</div><div class="kpi-change up">↑ 2 new this week</div></div>
+          <div class="kpi-card kc-amber"><div class="kpi-icon">⚠️</div><div class="kpi-label">Orders at Risk</div><div class="kpi-value">2</div><div class="kpi-change warn">Needs attention</div></div>
+          <div class="kpi-card kc-teal"><div class="kpi-icon">💰</div><div class="kpi-label">Revenue (MTD)</div><div class="kpi-value">₹14.8L</div><div class="kpi-change up">↑ 18% vs last month</div></div>
+          <div class="kpi-card kc-green"><div class="kpi-icon">📈</div><div class="kpi-label">Est. Profit (MTD)</div><div class="kpi-value">₹2.9L</div><div class="kpi-change">~19.6% margin</div></div>
+          <div class="kpi-card kc-purple"><div class="kpi-icon">🏭</div><div class="kpi-label">Production (Today)</div><div class="kpi-value">1,420</div><div class="kpi-change">pieces completed</div></div>
+          <div class="kpi-card kc-amber"><div class="kpi-icon">📦</div><div class="kpi-label">Inventory Alerts</div><div class="kpi-value">3</div><div class="kpi-change warn">Low stock items</div></div>
+          <div class="kpi-card kc-red"><div class="kpi-icon">💸</div><div class="kpi-label">Pending Collections</div><div class="kpi-value">₹6.3L</div><div class="kpi-change down">From 3 customers</div></div>
+          <div class="kpi-card kc-blue"><div class="kpi-icon">🤝</div><div class="kpi-label">Vendor Payables</div><div class="kpi-value">₹2.1L</div><div class="kpi-change">5 vendor accounts</div></div>
+        </div>
+        <div class="chart-row">
+          <div class="chart-card">
+            <div class="chart-title">Production Progress by Order <span>All Active Orders</span></div>
+            <div id="overviewProd"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">AI Insights <span id="insCount">5 alerts</span></div>
+            <div id="overviewInsights"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== AI ASSISTANT ====== -->
+      <div class="panel" id="panel-ai">
+        <div style="display:flex;align-items:center;gap:0.9rem;margin-bottom:1.25rem;">
+          <div style="width:38px;height:38px;background:linear-gradient(135deg,var(--blue-600),var(--teal-500));border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1rem;">✨</div>
+          <div>
+            <div style="font-size:0.95rem;font-weight:700;color:white;">TEXORA AI Assistant</div>
+            <div style="font-size:0.72rem;color:var(--gray-500);">Demo mode · Sample data · Tamil / Tanglish / English</div>
+          </div>
+          <div class="ai-demo-status" style="margin-left:auto;">Demo Active</div>
+        </div>
+        <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.15);border-radius:8px;padding:0.65rem 1rem;margin-bottom:1rem;font-size:0.77rem;color:var(--amber-400);">
+          ⚠ Demonstration mode. Responses use sample data and are rule-based illustrations, not live AI processing.
+        </div>
+        <div class="chat-container">
+          <div class="chat-msgs" id="chatMsgs"></div>
+          <div style="margin-top:0.75rem;">
+            <div style="font-size:0.68rem;color:var(--gray-600);margin-bottom:0.4rem;font-weight:600;">QUICK QUERIES:</div>
+            <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+              <button class="chat-suggestion-btn" onclick="sendQuery('Which orders are at risk today?')">At risk orders</button>
+              <button class="chat-suggestion-btn" onclick="sendQuery('Cotton fabric stock status?')">Fabric stock</button>
+              <button class="chat-suggestion-btn" onclick="sendQuery('Pending customer payments')">Pending payments</button>
+              <button class="chat-suggestion-btn" onclick="sendQuery('TX1042 order details')">TX1042 details</button>
+              <button class="chat-suggestion-btn" onclick="sendQuery('Production completed today')">Today production</button>
+              <button class="chat-suggestion-btn" onclick="sendQuery('Vendor payment dues')">Vendor dues</button>
+              <button class="chat-suggestion-btn" onclick="sendQuery('எந்த orders delay ஆகும்?')">Tamil query</button>
+              <button class="chat-suggestion-btn" onclick="sendQuery('Factory ku overall enna situation?')">Tanglish query</button>
+            </div>
+          </div>
+          <div class="chat-input-row">
+            <input type="text" class="chat-input" id="mainChatInput" placeholder="Ask TEXORA anything about your factory…" onkeydown="if(event.key==='Enter')sendChatMsg()" />
+            <button class="btn btn-secondary btn-sm" onclick="triggerVoiceDemo()" title="Voice Demo">🎤</button>
+            <button class="btn btn-primary btn-sm" onclick="sendChatMsg()">Send</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== ORDERS ====== -->
+      <div class="panel" id="panel-orders">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+          <h3 style="color:white;font-size:0.95rem;">Order Management</h3>
+          <button class="btn btn-primary btn-sm" onclick="document.getElementById('orderForm').style.display=document.getElementById('orderForm').style.display==='none'?'block':'none'">+ New Order</button>
+        </div>
+        <div id="orderForm" style="display:none;background:var(--charcoal-800);border:1px solid rgba(255,255,255,0.08);border-radius:11px;padding:1.25rem;margin-bottom:1.25rem;">
+          <h4 style="color:white;font-size:0.9rem;margin-bottom:1rem;">Create New Order</h4>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;">
+            <div class="form-group"><label class="form-label">Customer Name *</label><input type="text" class="form-input" id="oc" placeholder="e.g. Chennai Exports Ltd"/></div>
+            <div class="form-group"><label class="form-label">Product Type *</label><input type="text" class="form-input" id="op" placeholder="e.g. Cotton T-Shirts"/></div>
+            <div class="form-group"><label class="form-label">Quantity *</label><input type="number" class="form-input" id="oq" placeholder="500"/></div>
+            <div class="form-group"><label class="form-label">Unit Price ₹ *</label><input type="number" class="form-input" id="opr" placeholder="185"/></div>
+            <div class="form-group"><label class="form-label">Fabric / Material</label><input type="text" class="form-input" id="of" placeholder="e.g. Cotton (Black)"/></div>
+            <div class="form-group"><label class="form-label">Delivery Deadline *</label><input type="date" class="form-input" id="od"/></div>
+          </div>
+          <div style="display:flex;gap:0.65rem;margin-top:0.75rem;">
+            <button class="btn btn-primary btn-sm" onclick="submitOrder()">Create Order</button>
+            <button class="btn btn-secondary btn-sm" onclick="document.getElementById('orderForm').style.display='none'">Cancel</button>
+          </div>
+        </div>
+        <div id="orderMsg" style="display:none;" class="alert alert-success" style="margin-bottom:1rem;">
+          <span class="alert-icon">✅</span><div class="alert-content"><div class="alert-title">Order Created</div><div class="alert-desc" id="orderMsgText"></div></div>
+        </div>
+        <div class="dtable-wrap">
+          <div class="dtable-hdr">
+            <span class="dtable-title">All Orders</span>
+            <select class="form-select" style="width:auto;padding:0.35rem 0.65rem;font-size:0.77rem;" id="orderFilter" onchange="renderOrders()">
+              <option value="">All Status</option>
+              <option value="In Production">In Production</option>
+              <option value="At Risk">At Risk</option>
+              <option value="Pending">Pending</option>
+              <option value="Quality Check">Quality Check</option>
+              <option value="Completed">Completed</option>
+            </select>
+          </div>
+          <div class="table-container" style="border:none;border-radius:0;">
+            <table><thead><tr><th>Order ID</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total Value</th><th>Progress</th><th>Deadline</th><th>Status</th><th>Collected</th></tr></thead>
+            <tbody id="ordersTbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== INVENTORY ====== -->
+      <div class="panel" id="panel-inventory">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+          <h3 style="color:white;font-size:0.95rem;">Inventory Management</h3>
+          <div style="display:flex;gap:0.5rem;"><span class="badge badge-red">3 Low</span><span class="badge badge-amber">2 Critical</span></div>
+        </div>
+        <div class="kpi-grid">
+          <div class="kpi-card kc-teal"><div class="kpi-label">Total Items Tracked</div><div class="kpi-value">10</div><div class="kpi-change">Items</div></div>
+          <div class="kpi-card kc-amber"><div class="kpi-label">Low Stock</div><div class="kpi-value">3</div><div class="kpi-change warn">Needs reorder</div></div>
+          <div class="kpi-card kc-red"><div class="kpi-label">Overbooked/Critical</div><div class="kpi-value">2</div><div class="kpi-change down">Immediate action</div></div>
+          <div class="kpi-card kc-blue"><div class="kpi-label">Est. Inventory Value</div><div class="kpi-value">₹4.2L</div><div class="kpi-change">Approximate</div></div>
+        </div>
+        <div class="dtable-wrap">
+          <div class="dtable-hdr"><span class="dtable-title">Inventory Register</span></div>
+          <div class="table-container" style="border:none;border-radius:0;">
+            <table><thead><tr><th>Item</th><th>Category</th><th>In Stock</th><th>Reserved</th><th>Available</th><th>Min Stock</th><th>Unit Cost</th><th>Status</th></tr></thead>
+            <tbody id="invTbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== PRODUCTION ====== -->
+      <div class="panel" id="panel-production">
+        <h3 style="color:white;font-size:0.95rem;margin-bottom:1.25rem;">Production Management</h3>
+        <div class="kpi-grid">
+          <div class="kpi-card kc-blue"><div class="kpi-label">Active Orders</div><div class="kpi-value">5</div><div class="kpi-change">In production</div></div>
+          <div class="kpi-card kc-green"><div class="kpi-label">Completed Today</div><div class="kpi-value">1,420</div><div class="kpi-change up">pieces</div></div>
+          <div class="kpi-card kc-amber"><div class="kpi-label">Pending Pieces</div><div class="kpi-value">3,874</div><div class="kpi-change warn">4 orders</div></div>
+          <div class="kpi-card kc-red"><div class="kpi-label">Delayed Orders</div><div class="kpi-value">2</div><div class="kpi-change down">Needs attention</div></div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+          <div>
+            <div style="font-size:0.85rem;font-weight:700;color:white;margin-bottom:1rem;">Production by Order</div>
+            <div id="prodList"></div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-title">Stage Progress</div>
+            <div class="prog-item"><div class="prog-row"><span class="prog-name">✂️ Cutting</span><span class="prog-pct">85%</span></div><div class="prog-bar"><div class="prog-fill" style="width:85%;background:var(--blue-500);"></div></div></div>
+            <div class="prog-item"><div class="prog-row"><span class="prog-name">🧵 Stitching</span><span class="prog-pct">62%</span></div><div class="prog-bar"><div class="prog-fill" style="width:62%;background:var(--teal-500);"></div></div></div>
+            <div class="prog-item"><div class="prog-row"><span class="prog-name">✨ Finishing</span><span class="prog-pct">48%</span></div><div class="prog-bar"><div class="prog-fill" style="width:48%;background:var(--purple-500);"></div></div></div>
+            <div class="prog-item"><div class="prog-row"><span class="prog-name">📦 Packing</span><span class="prog-pct">100%</span></div><div class="prog-bar"><div class="prog-fill" style="width:100%;background:var(--green-500);"></div></div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== VENDORS ====== -->
+      <div class="panel" id="panel-vendors">
+        <h3 style="color:white;font-size:0.95rem;margin-bottom:1.25rem;">Vendor & Job-Work Management</h3>
+        <div class="dtable-wrap">
+          <div class="dtable-hdr"><span class="dtable-title">Vendor Register</span><span style="font-size:0.78rem;color:var(--gray-500);">₹2,09,700 total payable</span></div>
+          <div class="table-container" style="border:none;border-radius:0;">
+            <table><thead><tr><th>Vendor</th><th>Type</th><th>Location</th><th>Pending Work</th><th>Delivered</th><th>Rating</th><th>Payable</th></tr></thead>
+            <tbody id="vndTbody"></tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== WORKFORCE ====== -->
+      <div class="panel" id="panel-workforce">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+          <h3 style="color:white;font-size:0.95rem;">Workforce Management</h3>
+          <span class="badge badge-blue">Role-based access active</span>
+        </div>
+        <div style="background:rgba(37,99,235,0.07);border:1px solid rgba(37,99,235,0.15);border-radius:8px;padding:0.65rem 1rem;margin-bottom:1.25rem;font-size:0.77rem;color:var(--blue-400);">
+          🔒 Production data shown. Sensitive personal info requires HR Manager role.
+        </div>
+        <div class="wf-grid" id="wfCards"></div>
+      </div>
+
+      <!-- ====== QUALITY ====== -->
+      <div class="panel" id="panel-quality">
+        <h3 style="color:white;font-size:0.95rem;margin-bottom:1.25rem;">Quality Control</h3>
+        <div class="kpi-grid">
+          <div class="kpi-card kc-green"><div class="kpi-label">Passed</div><div class="kpi-value">5,420</div><div class="kpi-change up">pieces</div></div>
+          <div class="kpi-card kc-red"><div class="kpi-label">Rejected</div><div class="kpi-value">84</div><div class="kpi-change down">1.5% rate</div></div>
+          <div class="kpi-card kc-amber"><div class="kpi-label">Rework</div><div class="kpi-value">42</div><div class="kpi-change warn">In progress</div></div>
+          <div class="kpi-card kc-blue"><div class="kpi-label">QC Approved</div><div class="kpi-value">2</div><div class="kpi-change">Orders</div></div>
+        </div>
+        <div class="dtable-wrap">
+          <div class="dtable-hdr"><span class="dtable-title">Quality Inspection Records</span></div>
+          <div class="table-container" style="border:none;border-radius:0;">
+            <table><thead><tr><th>Order</th><th>Product</th><th>Inspected</th><th>Passed</th><th>Rejected</th><th>Rework</th><th>Defect Category</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="text-blue font-semibold">TX1042</td><td>Cotton T-Shirts</td><td>816</td><td>790</td><td>18</td><td>8</td><td>Stitch irregularity</td><td><span class="badge badge-blue">In Progress</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1043</td><td>Polo Shirts</td><td>360</td><td>350</td><td>7</td><td>3</td><td>Colour variation</td><td><span class="badge badge-blue">In Progress</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1045</td><td>Kurtas (Cotton)</td><td>1440</td><td>1410</td><td>22</td><td>8</td><td>Size discrepancy</td><td><span class="badge badge-blue">In Progress</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1046</td><td>Ladies Tops</td><td>570</td><td>555</td><td>12</td><td>3</td><td>Finishing defects</td><td><span class="badge badge-purple">QC Approval</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1047</td><td>School Uniforms</td><td>3000</td><td>2985</td><td>15</td><td>0</td><td>Minor stitching</td><td><span class="badge badge-green">Approved</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== DISPATCH ====== -->
+      <div class="panel" id="panel-dispatch">
+        <h3 style="color:white;font-size:0.95rem;margin-bottom:1.25rem;">Dispatch & Delivery</h3>
+        <div class="kpi-grid">
+          <div class="kpi-card kc-green"><div class="kpi-label">Dispatched</div><div class="kpi-value">1</div><div class="kpi-change">TX1047 Delivered</div></div>
+          <div class="kpi-card kc-amber"><div class="kpi-label">Ready to Dispatch</div><div class="kpi-value">1</div><div class="kpi-change warn">TX1046 packing</div></div>
+          <div class="kpi-card kc-blue"><div class="kpi-label">In Production</div><div class="kpi-value">3</div><div class="kpi-change">Not ready yet</div></div>
+          <div class="kpi-card kc-red"><div class="kpi-label">Overdue Risk</div><div class="kpi-value">2</div><div class="kpi-change down">TX1042, TX1045</div></div>
+        </div>
+        <div class="dtable-wrap">
+          <div class="dtable-hdr"><span class="dtable-title">Dispatch Register</span></div>
+          <div class="table-container" style="border:none;border-radius:0;">
+            <table><thead><tr><th>Order</th><th>Customer</th><th>Product</th><th>Qty</th><th>Packing</th><th>Dispatch Date</th><th>Transport</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td class="text-blue font-semibold">TX1047</td><td>Erode Garments</td><td>School Uniforms</td><td>3,000</td><td>100%</td><td>Nov 28, 2024</td><td>Senthil Transport</td><td><span class="badge badge-green">Delivered</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1046</td><td>Coimbatore Textiles</td><td>Ladies Tops</td><td>570</td><td>80%</td><td>Planned Dec 02</td><td>TBD</td><td><span class="badge badge-amber">Packing</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1045</td><td>Delhi Wholesale</td><td>Kurtas</td><td>2,000</td><td>0%</td><td>Deadline Dec 18</td><td>—</td><td><span class="badge badge-red">At Risk</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1042</td><td>Chennai Exports</td><td>T-Shirts</td><td>1,200</td><td>0%</td><td>Deadline Dec 15</td><td>—</td><td><span class="badge badge-red">At Risk</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1043</td><td>Bangalore Apparel</td><td>Polo Shirts</td><td>800</td><td>0%</td><td>Deadline Dec 20</td><td>—</td><td><span class="badge badge-blue">In Production</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1044</td><td>Mumbai Fashion</td><td>Cargo Pants</td><td>500</td><td>0%</td><td>Deadline Dec 28</td><td>—</td><td><span class="badge badge-amber">Pending</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== FINANCE ====== -->
+      <div class="panel" id="panel-finance">
+        <h3 style="color:white;font-size:0.95rem;margin-bottom:0.75rem;">Finance & Profitability</h3>
+        <div style="background:rgba(37,99,235,0.07);border:1px solid rgba(37,99,235,0.15);border-radius:8px;padding:0.65rem 1rem;margin-bottom:1.25rem;font-size:0.77rem;color:var(--blue-400);">
+          ℹ All figures are estimates from sample data. TEXORA shows revenue, expenses and profit separately — never presents revenue as profit.
+        </div>
+        <div class="fin-row">
+          <div class="fin-card"><div class="fin-label">Total Order Value</div><div class="fin-val gradient-text">₹14.05L</div><div class="fin-sub">6 active orders</div></div>
+          <div class="fin-card"><div class="fin-label">Collected Payments</div><div class="fin-val" style="color:var(--green-400);">₹7.77L</div><div class="fin-sub">From 4 customers</div></div>
+          <div class="fin-card"><div class="fin-label">Pending Collections</div><div class="fin-val" style="color:var(--amber-400);">₹6.28L</div><div class="fin-sub">3 customers outstanding</div></div>
+        </div>
+        <div class="fin-row">
+          <div class="fin-card"><div class="fin-label">Est. Total Expenses</div><div class="fin-val" style="color:var(--red-400);">₹11.1L</div><div class="fin-sub">Fabric + Labour + Job-work + Transport</div></div>
+          <div class="fin-card"><div class="fin-label">Vendor Payables</div><div class="fin-val" style="color:var(--amber-400);">₹2.09L</div><div class="fin-sub">5 vendor accounts</div></div>
+          <div class="fin-card"><div class="fin-label">Est. Gross Profit</div><div class="fin-val" style="color:var(--teal-400);">₹2.95L</div><div class="fin-sub">~21% estimated margin</div></div>
+        </div>
+        <div class="dtable-wrap">
+          <div class="dtable-hdr"><span class="dtable-title">Order-wise Profitability</span><span style="font-size:0.72rem;color:var(--gray-500);">Estimates — subject to final reconciliation</span></div>
+          <div class="table-container" style="border:none;border-radius:0;">
+            <table><thead><tr><th>Order</th><th>Revenue</th><th>Fabric Cost</th><th>Labour</th><th>Job-work</th><th>Total Cost</th><th>Est. Profit</th><th>Margin</th></tr></thead>
+            <tbody>
+              <tr><td class="text-blue font-semibold">TX1042</td><td>₹2,22,000</td><td>₹85,000</td><td>₹42,000</td><td>₹28,000</td><td>₹1,55,000</td><td style="color:var(--green-400);font-weight:700;">₹67,000</td><td><span class="badge badge-green">30.2%</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1043</td><td>₹1,76,000</td><td>₹70,000</td><td>₹32,000</td><td>₹22,000</td><td>₹1,24,000</td><td style="color:var(--green-400);font-weight:700;">₹52,000</td><td><span class="badge badge-green">29.5%</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1044</td><td>₹2,10,000</td><td>₹95,000</td><td>₹38,000</td><td>₹18,000</td><td>₹1,51,000</td><td style="color:var(--green-400);font-weight:700;">₹59,000</td><td><span class="badge badge-green">28.1%</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1045</td><td>₹3,20,000</td><td>₹1,20,000</td><td>₹55,000</td><td>₹32,000</td><td>₹2,07,000</td><td style="color:var(--teal-400);font-weight:700;">₹1,13,000</td><td><span class="badge badge-teal">35.3%</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1046</td><td>₹1,17,000</td><td>₹52,000</td><td>₹22,000</td><td>₹12,000</td><td>₹86,000</td><td style="color:var(--amber-400);font-weight:700;">₹31,000</td><td><span class="badge badge-amber">26.5%</span></td></tr>
+              <tr><td class="text-blue font-semibold">TX1047</td><td>₹3,60,000</td><td>₹1,25,000</td><td>₹65,000</td><td>₹45,000</td><td>₹2,35,000</td><td style="color:var(--green-400);font-weight:700;">₹1,25,000</td><td><span class="badge badge-teal">34.7%</span></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== BUSINESS INTELLIGENCE ====== -->
+      <div class="panel" id="panel-bi">
+        <h3 style="color:white;font-size:0.95rem;margin-bottom:0.5rem;">Business Intelligence</h3>
+        <p style="color:var(--gray-500);font-size:0.82rem;margin-bottom:1rem;">AI-generated insights and recommendations based on your factory data.</p>
+        <div style="background:rgba(245,158,11,0.07);border:1px solid rgba(245,158,11,0.15);border-radius:8px;padding:0.65rem 1rem;margin-bottom:1.25rem;font-size:0.77rem;color:var(--amber-400);">
+          ⚠ All predictions are estimates from sample data — illustrative examples of TEXORA AI intelligence.
+        </div>
+        <div id="biInsights"></div>
+      </div>
+
+      <!-- ====== FACTORY PULSE ====== -->
+      <div class="panel" id="panel-pulse">
+        <h3 style="color:white;font-size:0.95rem;margin-bottom:0.5rem;">Factory Pulse</h3>
+        <p style="color:var(--gray-500);font-size:0.82rem;margin-bottom:1.25rem;">Complete factory health overview — updated continuously.</p>
+        <div class="kpi-grid">
+          <div class="kpi-card kc-blue"><div class="kpi-icon">📋</div><div class="kpi-label">Total Orders</div><div class="kpi-value">6</div><div class="kpi-change">All active</div></div>
+          <div class="kpi-card kc-green"><div class="kpi-icon">✅</div><div class="kpi-label">Completed</div><div class="kpi-value">1</div><div class="kpi-change up">TX1047 dispatched</div></div>
+          <div class="kpi-card kc-amber"><div class="kpi-icon">⚠️</div><div class="kpi-label">At Risk</div><div class="kpi-value">2</div><div class="kpi-change warn">TX1042, TX1045</div></div>
+          <div class="kpi-card kc-red"><div class="kpi-icon">📦</div><div class="kpi-label">Inventory Alerts</div><div class="kpi-value">3</div><div class="kpi-change down">Reorder needed</div></div>
+          <div class="kpi-card kc-teal"><div class="kpi-icon">💰</div><div class="kpi-label">Revenue (MTD)</div><div class="kpi-value">₹14.8L</div><div class="kpi-change up">↑ 18%</div></div>
+          <div class="kpi-card kc-green"><div class="kpi-icon">📈</div><div class="kpi-label">Est. Profit</div><div class="kpi-value">₹2.9L</div><div class="kpi-change">~19.6% margin</div></div>
+          <div class="kpi-card kc-purple"><div class="kpi-icon">🏭</div><div class="kpi-label">Prod. Today</div><div class="kpi-value">1,420</div><div class="kpi-change">pieces</div></div>
+          <div class="kpi-card kc-amber"><div class="kpi-icon">💸</div><div class="kpi-label">Collections Due</div><div class="kpi-value">₹6.28L</div><div class="kpi-change warn">Follow up</div></div>
+        </div>
+        <div class="chart-card" style="margin-top:1rem;">
+          <div class="chart-title">Daily Summary — Dec 1, 2024</div>
+          <div class="alert alert-danger" style="margin-bottom:0.65rem;"><span class="alert-icon">🚨</span><div class="alert-content"><div class="alert-title">Immediate Action: Fabric Shortage</div><div class="alert-desc">TX1042 needs Cotton Pique (140m shortfall). Order from Krishnan Fabrics today. Deadline Dec 15.</div></div></div>
+          <div class="alert alert-warning" style="margin-bottom:0.65rem;"><span class="alert-icon">⚠️</span><div class="alert-content"><div class="alert-title">Production at Risk — TX1045</div><div class="alert-desc">Running 2 days behind projected completion. Consider additional stitching workforce to meet Dec 18 deadline.</div></div></div>
+          <div class="alert alert-info" style="margin-bottom:0.65rem;"><span class="alert-icon">💰</span><div class="alert-content"><div class="alert-title">Payment Follow-up Needed</div><div class="alert-desc">Chennai Exports (₹1,12,000) and Delhi Wholesale (₹1,60,000) have outstanding payments. Send reminders today.</div></div></div>
+          <div class="alert alert-success"><span class="alert-icon">✅</span><div class="alert-content"><div class="alert-title">Invoice Ready — TX1047</div><div class="alert-desc">School Uniforms dispatched. Final invoice of ₹3,60,000 can be raised now.</div></div></div>
+        </div>
+      </div>
+
+      <!-- ====== TEXORA TRUST ====== -->
+      <div class="panel" id="panel-trust">
+        <div style="display:flex;align-items:center;gap:0.9rem;margin-bottom:1.25rem;">
+          <div style="width:38px;height:38px;background:rgba(37,99,235,0.15);border-radius:11px;display:flex;align-items:center;justify-content:center;font-size:1.2rem;">🔒</div>
+          <div>
+            <div style="font-size:0.95rem;font-weight:700;color:white;">TEXORA Trust — Privacy & Security</div>
+            <div style="font-size:0.72rem;color:var(--gray-500);">Your business data is yours. Control who sees what.</div>
+          </div>
+        </div>
+        <div style="background:rgba(37,99,235,0.07);border:1px solid rgba(37,99,235,0.15);border-radius:8px;padding:0.65rem 1rem;margin-bottom:1.25rem;font-size:0.77rem;color:var(--blue-400);">
+          ℹ Security settings are illustrative. Actual enforcement depends on production implementation. No certifications claimed.
+        </div>
+        <div class="set-section">
+          <div class="set-hdr">🔑 Role-Based Access Control</div>
+          <div class="set-row"><div><div class="set-label">Owner (Murugan R)</div><div class="set-desc">Full access — all modules including finance and AI insights</div></div><span class="badge badge-green">Active</span></div>
+          <div class="set-row"><div><div class="set-label">Manager Role</div><div class="set-desc">Production, vendors, workforce — no financial data</div></div><span class="badge badge-blue">Configured</span></div>
+          <div class="set-row"><div><div class="set-label">Accountant Role</div><div class="set-desc">Finance module only — no production or employee data</div></div><span class="badge badge-blue">Configured</span></div>
+          <div class="set-row"><div><div class="set-label">Production Supervisor</div><div class="set-desc">Production and quality modules only</div></div><span class="badge badge-blue">Configured</span></div>
+        </div>
+        <div class="set-section">
+          <div class="set-hdr">🎤 Voice Privacy Controls</div>
+          <div class="set-row"><div><div class="set-label">Recording Consent</div><div class="set-desc">Explicit consent before any voice recording begins</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="set-row"><div><div class="set-label">Voice Activity Indicator</div><div class="set-desc">Always show when microphone is active</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="set-row"><div><div class="set-label">Audio Retention</div><div class="set-desc">Configurable retention period for voice recordings</div></div><select class="form-select" style="width:auto;padding:0.3rem 0.6rem;font-size:0.77rem;"><option>Processing only</option><option>7 days</option><option>30 days</option></select></div>
+          <div class="set-row"><div><div class="set-label">Delete All Voice Recordings</div><div class="set-desc">Permanently delete all stored voice data</div></div><button class="btn btn-secondary btn-sm" style="color:var(--red-400);border-color:rgba(239,68,68,0.3);">Delete Recordings</button></div>
+        </div>
+        <div class="set-section">
+          <div class="set-hdr">📊 Data & Privacy</div>
+          <div class="set-row"><div><div class="set-label">Business Data Isolation</div><div class="set-desc">Your data logically isolated from all other businesses</div></div><span class="badge badge-green">Enabled</span></div>
+          <div class="set-row"><div><div class="set-label">AI Data Usage</div><div class="set-desc">AI uses only your authorised business records</div></div><span class="badge badge-green">Restricted</span></div>
+          <div class="set-row"><div><div class="set-label">Export Business Data</div><div class="set-desc">Download all records in JSON or CSV format</div></div><button class="btn btn-secondary btn-sm">Export Data</button></div>
+          <div class="set-row"><div><div class="set-label">Request Data Deletion</div><div class="set-desc">Submit a request to permanently delete your account data</div></div><button class="btn btn-secondary btn-sm" style="color:var(--red-400);border-color:rgba(239,68,68,0.3);">Request Deletion</button></div>
+        </div>
+        <div class="set-section">
+          <div class="set-hdr">📋 Activity Log</div>
+          <div class="table-container" style="border:none;border-radius:0;">
+            <table><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Module</th></tr></thead>
+            <tbody>
+              <tr><td class="text-xs text-gray">09:41 AM</td><td>Murugan R</td><td>Dashboard accessed</td><td>Overview</td></tr>
+              <tr><td class="text-xs text-gray">09:35 AM</td><td>Murugan R</td><td>Viewed TX1042 order</td><td>Orders</td></tr>
+              <tr><td class="text-xs text-gray">Yesterday</td><td>Meena D</td><td>Updated production — TX1045</td><td>Production</td></tr>
+              <tr><td class="text-xs text-gray">Yesterday</td><td>Ravi S</td><td>QC inspection recorded — TX1046</td><td>Quality Control</td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ====== SETTINGS ====== -->
+      <div class="panel" id="panel-settings">
+        <h3 style="color:white;font-size:0.95rem;margin-bottom:1.25rem;">Settings</h3>
+        <div class="set-section">
+          <div class="set-hdr">🏭 Business Profile</div>
+          <div style="padding:1.1rem 1.25rem;">
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;">
+              <div class="form-group"><label class="form-label">Business Name</label><input type="text" class="form-input" value="Murugan Garments Pvt Ltd"/></div>
+              <div class="form-group"><label class="form-label">GST Number</label><input type="text" class="form-input" placeholder="Demo — not configured"/></div>
+              <div class="form-group"><label class="form-label">Location</label><input type="text" class="form-input" value="Tiruppur, Tamil Nadu"/></div>
+              <div class="form-group"><label class="form-label">Business Type</label><input type="text" class="form-input" value="Garment Manufacturer"/></div>
+            </div>
+            <button class="btn btn-primary btn-sm" onclick="alert('Settings saved — demo mode, no actual change.')">Save Changes</button>
+          </div>
+        </div>
+        <div class="set-section">
+          <div class="set-hdr">🌐 Language Preferences</div>
+          <div class="set-row"><div><div class="set-label">Primary Language</div><div class="set-desc">For AI responses and interface</div></div><select class="form-select" style="width:auto;padding:0.35rem 0.65rem;font-size:0.8rem;"><option>English</option><option>Tamil</option><option>Tanglish</option></select></div>
+          <div class="set-row"><div><div class="set-label">Voice Input Language</div><div class="set-desc">Language detection for voice commands</div></div><select class="form-select" style="width:auto;padding:0.35rem 0.65rem;font-size:0.8rem;"><option>Auto-detect (Tamil/Tanglish/English)</option><option>Tamil</option><option>English</option></select></div>
+        </div>
+        <div class="set-section">
+          <div class="set-hdr">🔔 Notifications</div>
+          <div class="set-row"><div><div class="set-label">AI Proactive Alerts</div><div class="set-desc">Notify when TEXORA detects risks</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="set-row"><div><div class="set-label">Payment Due Reminders</div><div class="set-desc">Alert when customer payments are overdue</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="set-row"><div><div class="set-label">Low Stock Alerts</div><div class="set-desc">Alert when items fall below minimum stock</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+          <div class="set-row"><div><div class="set-label">Production Delay Warnings</div><div class="set-desc">Warn when production is behind schedule</div></div><button class="toggle on" onclick="this.classList.toggle('on')"></button></div>
+        </div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main-area -->
+</div><!-- /dash-layout -->
+
+<script>
+// Panel switching
+const panelTitles = {
+  overview:'Factory Overview', ai:'AI Assistant', orders:'Order Management',
+  inventory:'Inventory Management', production:'Production Management',
+  vendors:'Vendor Management', workforce:'Workforce Management',
+  quality:'Quality Control', dispatch:'Dispatch & Delivery',
+  finance:'Finance & Profitability', bi:'Business Intelligence',
+  pulse:'Factory Pulse', trust:'TEXORA Trust', settings:'Settings'
+};
+
+function switchPanel(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  const panel = document.getElementById('panel-' + id);
+  if (panel) panel.classList.add('active');
+  if (btn) btn.classList.add('active');
+  document.getElementById('topbarTitle').textContent = panelTitles[id] || id;
+  document.getElementById('sidebar').classList.remove('open');
+}
+
+// Render overview production
+function renderOverviewProd() {
+  const orders = window.TEXORA_DATA.orders;
+  const colors = {100:'var(--green-500)', 95:'var(--green-500)', 68:'var(--amber-500)', 72:'var(--blue-500)', 45:'var(--blue-500)', 10:'var(--gray-600)'};
+  document.getElementById('overviewProd').innerHTML = orders.map(o => {
+    const c = o.production >= 95 ? 'var(--green-500)' : o.production >= 50 ? 'var(--blue-500)' : 'var(--amber-500)';
+    return `<div class="prog-item">
+      <div class="prog-row">
+        <span class="prog-name" style="font-size:0.78rem;">${o.id} — ${o.product.substring(0,20)}</span>
+        <div style="display:flex;align-items:center;gap:0.4rem;">${getStatusBadge(o.status)}<span class="prog-pct">${o.production}%</span></div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:${o.production}%;background:${c};"></div></div>
+      <div style="font-size:0.68rem;color:var(--gray-600);margin-top:0.2rem;">${Math.round(o.qty*o.production/100)}/${o.qty} pcs · Deadline: ${o.deadline}</div>
+    </div>`;
+  }).join('');
+}
+
+// Render insights
+function renderInsights(cid) {
+  const el = document.getElementById(cid);
+  if (!el) return;
+  const icons = {warning:'⚠️', danger:'🚨', info:'ℹ️', success:'✅'};
+  el.innerHTML = window.TEXORA_DATA.aiInsights.map(i => `
+    <div class="ins-card ${i.type}">
+      <span class="ins-icon">${icons[i.type]}</span>
+      <div>
+        <div class="ins-title">${i.title}</div>
+        <div class="ins-desc">${i.desc}</div>
+        <div class="ins-order">📌 ${i.order} · <button class="btn btn-primary btn-sm" style="font-size:0.68rem;padding:0.2rem 0.6rem;" onclick="switchPanel('ai',document.querySelectorAll('.nav-item')[1]);setTimeout(()=>sendQuery('${i.title} for ${i.order}'),300)">${i.action}</button></div>
+      </div>
+    </div>`).join('');
+}
+
+// Render orders table
+function renderOrders() {
+  const filter = document.getElementById('orderFilter')?.value || '';
+  const data = window.TEXORA_DATA.orders.filter(o => !filter || o.status === filter);
+  document.getElementById('ordersTbody').innerHTML = data.map(o => {
+    const c = o.production>=95?'var(--green-500)':o.production>=50?'var(--blue-500)':'var(--amber-500)';
+    return `<tr>
+      <td class="text-blue font-semibold">${o.id}</td>
+      <td>${o.customer}</td><td>${o.product}</td>
+      <td>${o.qty.toLocaleString()}</td>
+      <td>₹${o.total.toLocaleString()}</td>
+      <td><div style="display:flex;align-items:center;gap:0.4rem;"><div style="width:50px;height:5px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;"><div style="width:${o.production}%;height:100%;background:${c};"></div></div><span style="font-size:0.72rem;color:var(--gray-400);">${o.production}%</span></div></td>
+      <td style="font-size:0.78rem;">${o.deadline}</td>
+      <td>${getStatusBadge(o.status)}</td>
+      <td>₹${o.paid.toLocaleString()}</td>
+    </tr>`;
+  }).join('');
+}
+
+// Render inventory
+function renderInventory() {
+  document.getElementById('invTbody').innerHTML = window.TEXORA_DATA.inventory.map(i => {
+    const avail = i.stock - i.reserved;
+    const cls = avail < 0 ? 'badge-red' : avail < i.minStock ? 'badge-amber' : 'badge-green';
+    const lbl = avail < 0 ? 'Overbooked' : avail < i.minStock ? 'Low Stock' : 'OK';
+    return `<tr>
+      <td class="font-semibold">${i.item}</td>
+      <td><span class="badge badge-blue">${i.category}</span></td>
+      <td>${i.stock.toLocaleString()} ${i.unit}</td>
+      <td>${i.reserved.toLocaleString()} ${i.unit}</td>
+      <td style="font-weight:600;color:${avail<0?'var(--red-400)':avail<i.minStock?'var(--amber-400)':'var(--green-400)'};">${avail.toLocaleString()} ${i.unit}</td>
+      <td>${i.minStock.toLocaleString()} ${i.unit}</td>
+      <td>₹${i.unit_cost}</td>
+      <td><span class="badge ${cls}">${lbl}</span></td>
+    </tr>`;
+  }).join('');
+}
+
+// Render vendors
+function renderVendors() {
+  document.getElementById('vndTbody').innerHTML = window.TEXORA_DATA.vendors.map(v => `
+    <tr>
+      <td class="font-semibold">${v.name}</td>
+      <td><span class="badge badge-blue">${v.type}</span></td>
+      <td>${v.location}</td>
+      <td>${v.pending > 0 ? v.pending.toLocaleString()+' pcs' : '—'}</td>
+      <td>${v.delivered.toLocaleString()} pcs</td>
+      <td>⭐ ${v.rating}</td>
+      <td style="color:var(--amber-400);font-weight:700;">₹${v.payable.toLocaleString()}</td>
+    </tr>`).join('');
+}
+
+// Render workforce
+function renderWorkforce() {
+  document.getElementById('wfCards').innerHTML = window.TEXORA_DATA.employees.map(e => {
+    const pct = Math.round((e.output/e.target)*100);
+    const c = pct>=95?'var(--green-500)':pct>=80?'var(--blue-500)':'var(--amber-500)';
+    const tc = pct>=95?'var(--green-400)':pct>=80?'var(--blue-400)':'var(--amber-400)';
+    return `<div class="kpi-card kc-blue" style="border-radius:11px;padding:1.1rem;">
+      <div style="display:flex;align-items:center;gap:0.65rem;margin-bottom:0.75rem;">
+        <div style="width:34px;height:34px;background:rgba(37,99,235,0.2);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:0.82rem;font-weight:700;color:var(--blue-400);">${e.name.charAt(0)}</div>
+        <div>
+          <div style="font-size:0.85rem;font-weight:700;color:white;">${e.name}</div>
+          <div style="font-size:0.68rem;color:var(--gray-500);">${e.role}</div>
+        </div>
+      </div>
+      <div style="font-size:0.72rem;color:var(--gray-500);margin-bottom:0.65rem;">Orders: ${e.tasks}</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.3rem;">
+        <span style="font-size:0.72rem;color:var(--gray-400);">${e.output.toLocaleString()} / ${e.target.toLocaleString()}</span>
+        <span style="font-size:0.72rem;font-weight:700;color:${tc};">${pct}%</span>
+      </div>
+      <div style="height:5px;background:rgba(255,255,255,0.08);border-radius:2px;overflow:hidden;">
+        <div style="width:${pct}%;height:100%;background:${c};border-radius:2px;"></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// Render production list
+function renderProdList() {
+  document.getElementById('prodList').innerHTML = window.TEXORA_DATA.orders
+    .filter(o => o.status !== 'Dispatched')
+    .map(o => {
+      const c = o.production>=95?'var(--green-500)':o.production>=50?'var(--blue-500)':'var(--amber-500)';
+      return `<div style="background:var(--charcoal-800);border:1px solid rgba(255,255,255,0.07);border-radius:9px;padding:0.9rem;margin-bottom:0.65rem;">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:0.35rem;">
+          <span style="font-size:0.82rem;font-weight:600;color:white;">${o.id} — ${o.product}</span>
+          <span style="font-size:0.78rem;font-weight:700;color:white;">${o.production}%</span>
+        </div>
+        <div style="font-size:0.7rem;color:var(--gray-600);margin-bottom:0.45rem;">${o.customer} · ${Math.round(o.qty*o.production/100).toLocaleString()}/${o.qty.toLocaleString()} pcs</div>
+        <div style="height:6px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;">
+          <div style="width:${o.production}%;height:100%;background:${c};border-radius:3px;"></div>
+        </div>
+      </div>`;
+    }).join('');
+}
+
+// Order form
+function submitOrder() {
+  const c=document.getElementById('oc').value.trim();
+  const p=document.getElementById('op').value.trim();
+  const q=parseInt(document.getElementById('oq').value)||0;
+  const pr=parseInt(document.getElementById('opr').value)||0;
+  const d=document.getElementById('od').value;
+  if(!c||!p||!q||!pr||!d){alert('Please fill in all required fields.');return;}
+  const id='TX'+(1048+window.TEXORA_DATA.orders.length);
+  window.TEXORA_DATA.orders.push({id,customer:c,product:p,qty:q,unitPrice:pr,
+    fabric:document.getElementById('of').value||'TBD',deadline:d,status:'Pending',production:0,paid:0,total:q*pr});
+  document.getElementById('orderForm').style.display='none';
+  const msg=document.getElementById('orderMsg');
+  document.getElementById('orderMsgText').textContent=`${id} created: ${q} ${p} for ${c}. Total: ₹${(q*pr).toLocaleString()}`;
+  msg.style.display='flex';
+  setTimeout(()=>{msg.style.display='none';},5000);
+  ['oc','op','oq','opr','of','od'].forEach(id=>document.getElementById(id).value='');
+  renderOrders();
+}
+
+// AI Chat
+function initChat() {
+  const msgs = document.getElementById('chatMsgs');
+  const welcomeDiv = document.createElement('div');
+  welcomeDiv.className = 'chat-msg ai';
+  welcomeDiv.innerHTML = `<div class="chat-avatar ai">✨</div><div class="chat-bubble"><strong>Vanakkam! Welcome to TEXORA AI.</strong><br><br>I'm your factory's AI assistant. Ask about orders, inventory, production, vendors, payments and more in Tamil, Tanglish or English.<br><br><span style="color:var(--gray-500);font-size:0.78rem;">Select a quick query above or type your own.</span></div>`;
+  msgs.appendChild(welcomeDiv);
+}
+
+const aiReplies = {
+  risk: ()=>`Two orders need attention:\n\n📌 **TX1042** (Chennai Exports — 1,200 T-Shirts): Cotton Pique shortage (180m stock, 320m required). Deadline: Dec 15 — 14 days away.\n\n📌 **TX1045** (Delhi Wholesale — 2,000 Kurtas): 72% complete with Dec 18 deadline. Estimated 1–2 day delay risk.\n\n*Estimates from sample data.*`,
+  fabric: ()=>`Fabric stock status:\n\n• **Black Cotton** — 850m (730m available) ✅\n• **White Cotton** — 1,200m (720m available) ✅\n• **Cotton Pique** — 180m 🚨 **BELOW MIN** — 320m reserved, shortfall 140m\n• **Cotton Voile** — 950m (150m available) ✅\n• **Rayon Crepe** — 420m — Overbooked by 180m 🚨\n\n*Sample data.*`,
+  payment: ()=>`Pending customer collections:\n\n• Chennai Exports — ₹1,12,000 (TX1042) — **5 days overdue**\n• Delhi Wholesale — ₹1,60,000 (TX1045)\n• Mumbai Fashion — ₹2,10,000 (TX1044 — advance pending)\n\n**Total: ₹4,82,000 outstanding**`,
+  tx1042: ()=>`**TX1042 — Order Details:**\n\nCustomer: Chennai Exports Ltd\nProduct: Cotton T-Shirts (Black/White)\nQuantity: 1,200 pieces · Unit Price: ₹185\nTotal: ₹2,22,000\nProduction: **68%** (816/1200 pieces)\nDeadline: Dec 15, 2024 · **At Risk ⚠️**\n\nIssues:\n1. Cotton Pique shortage — 140m needed\n2. Production 32% behind schedule\n3. Collected: ₹1,10,000 of ₹2,22,000`,
+  production: ()=>`Production summary:\n\n• Total completed today: **1,420 pieces**\n• TX1042 T-Shirts: 68% (816/1200)\n• TX1043 Polo Shirts: 45% (360/800)\n• TX1044 Cargo Pants: 10% (50/500)\n• TX1045 Kurtas: 72% (1440/2000)\n• TX1046 Ladies Tops: 95% (570/600)\n• TX1047 School Uniforms: **100% ✅** dispatched\n\n*Sample data.*`,
+  vendor: ()=>`Vendor payment dues:\n\n• Krishnan Fabrics — ₹1,25,000\n• Rajan Stitching Works — ₹36,000\n• Murugan Embroidery — ₹22,000\n• Velu Finishing House — ₹18,500\n• Senthil Transport — ₹8,200\n\n**Total: ₹2,09,700**`,
+  tamil: ()=>`உங்கள் factory-ல் இன்று:\n\n• 6 active orders இருக்கின்றன\n• TX1042 மற்றும் TX1045 orders at risk ⚠️\n• Cotton Pique fabric shortage இருக்கு 🚨\n• ₹2.09L vendor payments due\n• TX1047 completed — dispatch ஆச்சு ✅\n\n*Demo mode — sample data.*`,
+  factory: ()=>`Factory overall situation:\n\n• 6 active orders, ₹14.05L total value\n• 2 orders at risk (TX1042, TX1045)\n• Revenue MTD: ₹14.8L | Est. Profit: ₹2.9L\n• 3 inventory items need reorder\n• ₹6.28L pending collections\n• TX1047 completed and dispatched ✅\n\n*All figures from sample data.*`,
+};
+
+function findAIReply(q) {
+  const ql=q.toLowerCase();
+  if(ql.includes('risk')||ql.includes('delay')||ql.includes('at risk')) return aiReplies.risk();
+  if(ql.includes('fabric')||ql.includes('inventory')||ql.includes('stock')||ql.includes('cotton')) return aiReplies.fabric();
+  if(ql.includes('payment')||ql.includes('pending')||ql.includes('collection')||ql.includes('overdue')) return aiReplies.payment();
+  if(ql.includes('tx1042')) return aiReplies.tx1042();
+  if(ql.includes('production')||ql.includes('completed')||ql.includes('pieces')||ql.includes('today')) return aiReplies.production();
+  if(ql.includes('vendor')||ql.includes('payable')||ql.includes('supplier')) return aiReplies.vendor();
+  if(ql.includes('என்ன')||ql.includes('delay ஆகும்')||ql.includes('tamil')) return aiReplies.tamil();
+  if(ql.includes('factory')||ql.includes('overview')||ql.includes('summary')||ql.includes('situation')||ql.includes('enna')) return aiReplies.factory();
+  return `I found relevant information based on "${q}".\n\nTry asking about:\n• "Which orders are at risk?"\n• "Cotton fabric stock status"\n• "Pending customer payments"\n• "TX1042 order details"\n\n*Demonstration mode — sample data only.*`;
+}
+
+function addMsg(role, text) {
+  const msgs = document.getElementById('chatMsgs');
+  const formatted = text.replace(/\*\*(.*?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');
+  const div = document.createElement('div');
+  div.className = `chat-msg ${role}`;
+  div.innerHTML = `<div class="chat-avatar ${role}">${role==='ai'?'✨':'👤'}</div><div class="chat-bubble">${formatted}</div>`;
+  msgs.appendChild(div);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendQuery(text) {
+  document.getElementById('mainChatInput').value=text;
+  sendChatMsg();
+}
+
+function sendChatMsg() {
+  const inp=document.getElementById('mainChatInput');
+  const text=inp.value.trim();
+  if(!text) return;
+  addMsg('user',text);
+  inp.value='';
+  setTimeout(()=>addMsg('ai',findAIReply(text)),600);
+}
+
+function triggerVoiceDemo() {
+  const demos=['Which orders are at risk today?','Cotton fabric stock status?','Show pending customer payments','What is the production status today?'];
+  document.getElementById('mainChatInput').value=demos[Math.floor(Math.random()*demos.length)];
+  setTimeout(sendChatMsg,800);
+}
+
+// Global search
+function handleGlobalSearch(val) {
+  if(!val.trim()) return;
+  const q=val.toLowerCase();
+  const order=window.TEXORA_DATA.orders.find(o=>o.id.toLowerCase().includes(q)||o.customer.toLowerCase().includes(q));
+  if(order) {
+    switchPanel('orders',document.querySelectorAll('.nav-item')[2]);
+    document.getElementById('orderFilter').value='';
+    renderOrders();
+  }
+}
+
+// Init all
+renderOrders();
+renderInventory();
+renderVendors();
+renderWorkforce();
+renderProdList();
+renderOverviewProd();
+renderInsights('overviewInsights');
+renderInsights('biInsights');
+initChat();
+</script>
+</body>
+</html>

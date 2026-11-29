@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TEXORA AI — The Intelligence Behind Every Order</title>
+  <meta name="description" content="TEXORA AI is a voice-first AI operating system for Indian garment and apparel manufacturers. Manage orders, inventory, production, vendors and finances through one intelligent platform." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/texora.css" />
+  <style>
+    /* Home-specific styles */
+    .module-flow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 0;
+      margin: 3rem 0;
+    }
+    .module-node {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.75rem;
+    }
+    .module-bubble {
+      width: 60px; height: 60px;
+      border-radius: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.3rem;
+      border: 1px solid;
+      transition: all 0.3s;
+    }
+    .module-bubble:hover { transform: translateY(-4px); }
+    .module-name {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--gray-500);
+      text-align: center;
+    }
+    .module-arrow {
+      color: var(--gray-700);
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      padding-bottom: 1.5rem;
+    }
+
+    /* AI features */
+    .ai-feature-card {
+      background: var(--charcoal-800);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 16px;
+      padding: 2rem;
+      position: relative;
+      overflow: hidden;
+      transition: all 0.3s;
+    }
+    .ai-feature-card::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(37,99,235,0.05), transparent 60%);
+      pointer-events: none;
+    }
+    .ai-feature-card:hover {
+      border-color: rgba(37,99,235,0.3);
+      transform: translateY(-3px);
+    }
+    .ai-feature-number {
+      font-size: 3rem;
+      font-weight: 900;
+      color: rgba(37,99,235,0.15);
+      line-height: 1;
+      margin-bottom: 1rem;
+    }
+    .ai-feature-card h3 { color: white; margin-bottom: 0.75rem; font-size: 1.1rem; }
+    .ai-feature-card p { color: var(--gray-400); font-size: 0.875rem; line-height: 1.6; }
+
+    /* Voice demo */
+    .voice-demo-card {
+      background: var(--charcoal-800);
+      border: 1px solid rgba(37,99,235,0.2);
+      border-radius: 20px;
+      padding: 2rem;
+      max-width: 500px;
+    }
+    .voice-query {
+      background: rgba(37,99,235,0.08);
+      border: 1px solid rgba(37,99,235,0.15);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      font-size: 0.9rem;
+      color: var(--gray-200);
+      margin-bottom: 1rem;
+      display: flex;
+      gap: 0.75rem;
+      align-items: center;
+    }
+    .voice-response {
+      background: rgba(20,184,166,0.05);
+      border: 1px solid rgba(20,184,166,0.15);
+      border-radius: 12px;
+      padding: 1rem 1.25rem;
+      font-size: 0.875rem;
+      color: var(--gray-300);
+      line-height: 1.6;
+    }
+    .voice-response strong { color: var(--teal-400); }
+
+    /* Step cards */
+    .step-card {
+      display: flex;
+      gap: 1.5rem;
+      align-items: flex-start;
+      padding: 1.5rem;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.06);
+      border-radius: 12px;
+    }
+    .step-num {
+      width: 40px; height: 40px;
+      background: linear-gradient(135deg, var(--blue-600), var(--teal-500));
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 0.95rem;
+      flex-shrink: 0;
+    }
+    .step-card h4 { color: white; margin-bottom: 0.4rem; }
+    .step-card p { font-size: 0.875rem; color: var(--gray-400); }
+
+    /* Profit leak list */
+    .leak-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 0.9rem 1rem;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.02);
+      border: 1px solid rgba(255,255,255,0.05);
+      margin-bottom: 0.75rem;
+    }
+    .leak-icon { font-size: 1.2rem; flex-shrink: 0; }
+    .leak-text { flex: 1; }
+    .leak-text h5 { color: white; font-size: 0.875rem; margin-bottom: 0.2rem; }
+    .leak-text p { font-size: 0.8rem; color: var(--gray-500); }
+    .leak-impact { font-size: 0.8rem; font-weight: 700; color: var(--red-400); flex-shrink: 0; }
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script>buildNav('index.html');</script>
+
+<!-- ═══════════ HERO ═══════════ -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-grid"></div>
+  <div class="hero-content">
+    <!-- Left: Copy -->
+    <div class="hero-text">
+      <div class="hero-badge">
+        <span class="dot"></span>
+        Voice-First AI for Garment Manufacturers
+      </div>
+      <h1 class="hero-title">
+        Your Entire Garment Business.<br>
+        <span class="highlight">One Intelligent Platform.</span>
+      </h1>
+      <p class="hero-subtitle">
+        Manage orders, inventory, production, vendors and finances through one voice-first AI operating system built for apparel manufacturers in India.
+      </p>
+      <div class="hero-ctas">
+        <a href="product.html" class="btn btn-primary btn-lg">Explore TEXORA</a>
+        <a href="ai-demo.html" class="btn btn-secondary btn-lg">See How It Works</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="value">9+</span>
+          <span class="label">Connected Modules</span>
+        </div>
+        <div class="hero-stat">
+          <span class="value">3</span>
+          <span class="label">Languages Supported</span>
+        </div>
+        <div class="hero-stat">
+          <span class="value">360°</span>
+          <span class="label">Business Visibility</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Right: Dashboard preview -->
+    <div class="dashboard-preview" style="max-width:420px; width:100%; margin:0 auto;">
+      <div class="db-topbar">
+        <div class="db-dot red"></div>
+        <div class="db-dot yellow"></div>
+        <div class="db-dot green"></div>
+        <span class="db-title">TEXORA AI — Factory Pulse</span>
+      </div>
+      <div class="db-body">
+        <!-- Voice command -->
+        <div class="voice-widget">
+          <div class="voice-mic">🎤</div>
+          <div class="voice-text">
+            <span>"Hey TEXORA, what's happening in my factory today?"</span>
+          </div>
+        </div>
+        <!-- AI response -->
+        <div class="db-ai-alert">
+          <div class="db-ai-icon">✨</div>
+          <div class="db-ai-text">
+            <strong>TEXORA AI:</strong> You have 6 active orders. TX1042 needs attention — fabric shortage detected. TX1045 is 72% complete. ₹2,09,500 pending collections today.
+          </div>
+        </div>
+        <!-- KPIs -->
+        <div class="db-kpi-row">
+          <div class="db-kpi blue">
+            <div class="db-kpi-label">Active Orders</div>
+            <div class="db-kpi-value">6</div>
+            <div class="db-kpi-sub up">↑ 2 this week</div>
+          </div>
+          <div class="db-kpi amber">
+            <div class="db-kpi-label">At Risk</div>
+            <div class="db-kpi-value">2</div>
+            <div class="db-kpi-sub warn">⚠ Needs action</div>
+          </div>
+          <div class="db-kpi teal">
+            <div class="db-kpi-label">Revenue MTD</div>
+            <div class="db-kpi-value">₹14.8L</div>
+            <div class="db-kpi-sub up">↑ 18% vs last</div>
+          </div>
+          <div class="db-kpi green">
+            <div class="db-kpi-label">Production</div>
+            <div class="db-kpi-value">68%</div>
+            <div class="db-kpi-sub">On track</div>
+          </div>
+        </div>
+        <!-- Production progress -->
+        <div class="db-progress-section">
+          <div class="db-progress-title">Production Progress</div>
+          <div class="db-progress-item">
+            <span class="db-progress-label">TX1042</span>
+            <div class="db-progress-bar"><div class="db-progress-fill" style="width:68%; background:var(--amber-500);"></div></div>
+            <span class="db-progress-pct">68%</span>
+          </div>
+          <div class="db-progress-item">
+            <span class="db-progress-label">TX1043</span>
+            <div class="db-progress-bar"><div class="db-progress-fill" style="width:45%; background:var(--blue-500);"></div></div>
+            <span class="db-progress-pct">45%</span>
+          </div>
+          <div class="db-progress-item">
+            <span class="db-progress-label">TX1045</span>
+            <div class="db-progress-bar"><div class="db-progress-fill" style="width:72%; background:var(--blue-500);"></div></div>
+            <span class="db-progress-pct">72%</span>
+          </div>
+          <div class="db-progress-item">
+            <span class="db-progress-label">TX1047</span>
+            <div class="db-progress-bar"><div class="db-progress-fill" style="width:100%; background:var(--green-500);"></div></div>
+            <span class="db-progress-pct">100%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════ THE PROBLEM ═══════════ -->
+<section class="section" style="background: rgba(239,68,68,0.02);">
+  <div class="container">
+    <div class="text-center reveal">
+      <div class="section-label">The Challenge</div>
+      <h2 class="section-title">Running a Garment Business Shouldn't Mean Managing Endless Paperwork.</h2>
+      <p class="section-subtitle">Most small apparel manufacturers manage their entire business through WhatsApp messages, Excel sheets, notebooks and memory. The result? Information everywhere, but intelligence nowhere.</p>
+    </div>
+
+    <div class="problem-grid reveal">
+      <div class="problem-card">
+        <div class="problem-icon">📱</div>
+        <div>
+          <h4>Orders Lost in WhatsApp</h4>
+          <p>Customer orders arrive through WhatsApp and phone calls, never properly recorded or tracked.</p>
+        </div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">📦</div>
+        <div>
+          <h4>Manual Inventory Management</h4>
+          <p>Fabric and accessory stock tracked in notebooks. Shortages discovered only when production stops.</p>
+        </div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">⏰</div>
+        <div>
+          <h4>Production Delays Discovered Late</h4>
+          <p>Delivery deadlines missed because nobody saw the bottleneck coming until it was too late.</p>
+        </div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">🤝</div>
+        <div>
+          <h4>Vendor Coordination Chaos</h4>
+          <p>Fabric sent to job-work vendors tracked through memory. Payment disputes arise from missing records.</p>
+        </div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">💸</div>
+        <div>
+          <h4>Unclear Actual Profits</h4>
+          <p>Revenue is visible but actual profit after all costs — labour, fabric, job-work, transport — remains a mystery.</p>
+        </div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">🔔</div>
+        <div>
+          <h4>Payments Forgotten</h4>
+          <p>Customer payments and vendor dues go untracked. Cash flow suffers from forgotten follow-ups.</p>
+        </div>
+      </div>
+      <div class="problem-card">
+        <div class="problem-icon">🧩</div>
+        <div>
+          <h4>No Unified Business View</h4>
+          <p>No single place to see all orders, production status, payments and inventory at once.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="text-center reveal" style="margin-top:3rem;">
+      <div style="background:linear-gradient(135deg, rgba(239,68,68,0.08), rgba(245,158,11,0.05)); border:1px solid rgba(239,68,68,0.15); border-radius:16px; padding:2rem 3rem; display:inline-block; max-width:700px;">
+        <p style="font-size:1.1rem; color:var(--gray-200); line-height:1.8; font-style:italic;">
+          "Disconnected information creates operational blind spots. Every missed alert, forgotten payment, or surprise shortage costs real money."
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ INTRODUCING TEXORA ═══════════ -->
+<section class="section">
+  <div class="container">
+    <div class="text-center reveal">
+      <div class="section-label">The Solution</div>
+      <h2 class="section-title">Meet the Intelligence Behind Every Order.</h2>
+      <p class="section-subtitle">TEXORA connects every business activity into one intelligent platform. When information flows between modules, the AI can identify problems before they become disasters.</p>
+    </div>
+
+    <!-- Module flow diagram -->
+    <div class="reveal" style="margin-top:3rem;">
+      <div class="module-flow">
+        <div class="module-node">
+          <div class="module-bubble" style="background:rgba(37,99,235,0.15); border-color:rgba(37,99,235,0.3); color:var(--blue-400);">📋</div>
+          <span class="module-name">Orders</span>
+        </div>
+        <div class="module-arrow">→</div>
+        <div class="module-node">
+          <div class="module-bubble" style="background:rgba(20,184,166,0.15); border-color:rgba(20,184,166,0.3); color:var(--teal-400);">📦</div>
+          <span class="module-name">Inventory</span>
+        </div>
+        <div class="module-arrow">→</div>
+        <div class="module-node">
+          <div class="module-bubble" style="background:rgba(168,85,247,0.15); border-color:rgba(168,85,247,0.3); color:var(--purple-400);">🏭</div>
+          <span class="module-name">Production</span>
+        </div>
+        <div class="module-arrow">→</div>
+        <div class="module-node">
+          <div class="module-bubble" style="background:rgba(245,158,11,0.15); border-color:rgba(245,158,11,0.3); color:var(--amber-400);">🤝</div>
+          <span class="module-name">Vendors</span>
+        </div>
+        <div class="module-arrow">→</div>
+        <div class="module-node">
+          <div class="module-bubble" style="background:rgba(34,197,94,0.15); border-color:rgba(34,197,94,0.3); color:var(--green-400);">👥</div>
+          <span class="module-name">Workforce</span>
+        </div>
+        <div class="module-arrow">→</div>
+        <div class="module-node">
+          <div class="module-bubble" style="background:rgba(239,68,68,0.15); border-color:rgba(239,68,68,0.3); color:var(--red-400);">✅</div>
+          <span class="module-name">Quality</span>
+        </div>
+        <div class="module-arrow">→</div>
+        <div class="module-node">
+          <div class="module-bubble" style="background:rgba(37,99,235,0.15); border-color:rgba(37,99,235,0.3); color:var(--blue-400);">🚚</div>
+          <span class="module-name">Dispatch</span>
+        </div>
+        <div class="module-arrow">→</div>
+        <div class="module-node">
+          <div class="module-bubble" style="background:rgba(20,184,166,0.15); border-color:rgba(20,184,166,0.3); color:var(--teal-400);">💰</div>
+          <span class="module-name">Finance</span>
+        </div>
+        <div class="module-arrow">→</div>
+        <div class="module-node">
+          <div class="module-bubble" style="background:rgba(37,99,235,0.2); border-color:rgba(37,99,235,0.4); color:var(--blue-400);">✨</div>
+          <span class="module-name">AI Intelligence</span>
+        </div>
+      </div>
+
+      <div class="text-center">
+        <p style="color:var(--gray-500); font-size:0.875rem; font-style:italic;">Information flows between all modules. TEXORA AI sees the complete picture — always.</p>
+      </div>
+    </div>
+
+    <!-- Three pillars -->
+    <div class="grid-3 reveal" style="margin-top:4rem;">
+      <div class="card">
+        <div class="card-icon blue">🎤</div>
+        <h3>Voice-First Interface</h3>
+        <p>Speak naturally in Tamil, Tanglish or English. TEXORA understands your instructions and converts them into structured business records — without you typing anything.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon teal">🧠</div>
+        <h3>Connected Business Intelligence</h3>
+        <p>Every order, payment, material and production event is connected. TEXORA sees the full picture and identifies potential problems before they reach you.</p>
+      </div>
+      <div class="card">
+        <div class="card-icon amber">🔮</div>
+        <h3>Proactive Alerts</h3>
+        <p>TEXORA doesn't wait for you to ask. It monitors your business continuously and alerts you to fabric shortages, delivery risks and payment delays automatically.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ VOICE AI DEMO PREVIEW ═══════════ -->
+<section class="section" style="background:rgba(37,99,235,0.02);">
+  <div class="container">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center;" class="reveal">
+      <div>
+        <div class="section-label">Voice-First AI</div>
+        <h2 class="section-title">Talk to Your Factory.</h2>
+        <p style="color:var(--gray-400); margin-bottom:2rem; line-height:1.7;">
+          Instead of navigating menus or filling forms, just tell TEXORA what you need. In Tamil. In Tanglish. In English. TEXORA understands and responds with accurate business information.
+        </p>
+        <ul class="feature-list" style="margin-bottom:2rem;">
+          <li>Create orders by speaking naturally</li>
+          <li>Query inventory, production and payments</li>
+          <li>Receive proactive alerts and insights</li>
+          <li>Record vendor deliveries and payments</li>
+          <li>Get daily business summaries</li>
+          <li>Identify at-risk orders immediately</li>
+        </ul>
+        <div style="display:flex; gap:1rem; flex-wrap:wrap;">
+          <a href="ai-demo.html" class="btn btn-primary">Experience the AI Demo</a>
+          <a href="features.html" class="btn btn-secondary">View All Features</a>
+        </div>
+      </div>
+      <div class="voice-demo-card">
+        <div style="font-size:0.75rem; font-weight:700; color:var(--gray-500); text-transform:uppercase; letter-spacing:0.1em; margin-bottom:1rem;">Sample Interaction — Demo Mode</div>
+        <div class="voice-query">
+          <span style="font-size:1.2rem;">🎤</span>
+          "TEXORA, which orders are at risk today?"
+        </div>
+        <div class="voice-response">
+          <strong>TEXORA AI:</strong> Two orders need your attention:<br><br>
+          📌 <strong>TX1042</strong> (Chennai Exports — 1,200 T-shirts) has a <span style="color:var(--red-400); font-weight:600;">fabric shortage</span>. Cotton Pique stock is 180m but 320m is reserved. Deadline: Dec 15.<br><br>
+          📌 <strong>TX1045</strong> (Delhi Wholesale — 2,000 Kurtas) is <span style="color:var(--amber-400); font-weight:600;">72% complete</span> but deadline is Dec 18. Production rate suggests 1–2 day delay risk.<br><br>
+          <span style="color:var(--gray-500); font-size:0.8rem;">Shall I show you the production details for TX1042?</span>
+        </div>
+        <div style="margin-top:1rem; padding-top:1rem; border-top:1px solid rgba(255,255,255,0.06);">
+          <div style="font-size:0.72rem; color:var(--gray-600); display:flex; align-items:center; gap:0.5rem;">
+            <span style="color:var(--amber-400);">ℹ</span>
+            This is a demonstration using sample data. AI insights are illustrative examples.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ AI INTELLIGENCE FEATURES ═══════════ -->
+<section class="section">
+  <div class="container">
+    <div class="text-center reveal">
+      <div class="section-label">Signature AI Features</div>
+      <h2 class="section-title">Intelligence That Goes Beyond<br>Basic ERP Systems.</h2>
+      <p class="section-subtitle">TEXORA's AI doesn't just store data. It understands relationships, anticipates problems and helps you make better decisions.</p>
+    </div>
+
+    <div class="grid-2 reveal" style="margin-top:3rem; gap:1.5rem;">
+      <div class="ai-feature-card">
+        <div class="ai-feature-number">01</div>
+        <h3>🧠 Business Memory Graph</h3>
+        <p>Every customer, order, material, vendor and payment is interconnected. When you ask about an order, TEXORA traces the complete chain: customer → material → production → vendor → dispatch → payment.</p>
+      </div>
+      <div class="ai-feature-card">
+        <div class="ai-feature-number">02</div>
+        <h3>⚡ Proactive Intelligence Engine</h3>
+        <p>TEXORA monitors your business continuously. It identifies fabric shortages, upcoming delivery risks, overdue payments and production bottlenecks — before you even ask. All predictions are clearly labelled as estimates.</p>
+      </div>
+      <div class="ai-feature-card">
+        <div class="ai-feature-number">03</div>
+        <h3>🏭 Factory Pulse Dashboard</h3>
+        <p>A central, real-time view of your entire factory. Active orders, production progress, inventory status, pending payments and business health — all in one place, updated continuously.</p>
+      </div>
+      <div class="ai-feature-card">
+        <div class="ai-feature-number">04</div>
+        <h3>🔍 Profit Leak Detective</h3>
+        <p>TEXORA compares planned costs against actual costs for every order. It flags material overconsumption, repeated rework expenses, rising job-work costs and orders with shrinking margins.</p>
+      </div>
+      <div class="ai-feature-card">
+        <div class="ai-feature-number">05</div>
+        <h3>🧮 What-If Simulator</h3>
+        <p>Explore hypothetical decisions before committing. What if you accept a new 1,000-piece order? What if fabric prices rise 5%? TEXORA shows the estimated impact on capacity, costs and delivery — clearly marked as projections.</p>
+      </div>
+      <div class="ai-feature-card">
+        <div class="ai-feature-number">06</div>
+        <h3>🔒 TEXORA Trust</h3>
+        <p>Your manufacturing data is confidential. TEXORA is designed with business data isolation, role-based access control and voice privacy controls. Every user sees only what they are authorised to see.</p>
+      </div>
+    </div>
+
+    <div class="text-center reveal" style="margin-top:3rem;">
+      <a href="ai-intelligence.html" class="btn btn-primary btn-lg">Explore AI Intelligence</a>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ HOW IT WORKS ═══════════ -->
+<section class="section" style="background:rgba(20,184,166,0.02);">
+  <div class="container">
+    <div class="text-center reveal">
+      <div class="section-label">How It Works</div>
+      <h2 class="section-title">From Factory Floor to Business Intelligence.</h2>
+    </div>
+
+    <div style="display:flex; flex-direction:column; gap:1rem; max-width:700px; margin:3rem auto 0;" class="reveal">
+      <div class="step-card">
+        <div class="step-num">1</div>
+        <div>
+          <h4>Speak or Type Your Instructions</h4>
+          <p>Use voice or text in Tamil, Tanglish or English. Create orders, update production, record vendor deliveries and payments naturally.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">2</div>
+        <div>
+          <h4>TEXORA Creates Connected Records</h4>
+          <p>Every instruction creates structured, linked business records. Orders connect to materials, production connects to vendors, deliveries connect to payments.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">3</div>
+        <div>
+          <h4>AI Monitors and Identifies Risks</h4>
+          <p>TEXORA continuously analyses the connected data. It identifies fabric shortages, production delays, payment risks and cost overruns proactively.</p>
+        </div>
+      </div>
+      <div class="step-card">
+        <div class="step-num">4</div>
+        <div>
+          <h4>Get Actionable Business Insights</h4>
+          <p>Factory Pulse shows your complete business health. AI insights arrive with the specific order, record and recommended action — not just generic alerts.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ MODULES OVERVIEW ═══════════ -->
+<section class="section">
+  <div class="container">
+    <div class="text-center reveal">
+      <div class="section-label">Connected Modules</div>
+      <h2 class="section-title">Every Part of Your Business.<br>In One Platform.</h2>
+    </div>
+    <div class="module-grid reveal" style="margin-top:3rem;">
+      <div class="card">
+        <div class="card-icon blue">📋</div>
+        <h3>Order Management</h3>
+        <p>Create and track customer orders from receipt to delivery. Full order lifecycle with production progress, profitability and payment status.</p>
+        <a href="features.html#orders" class="btn btn-ghost btn-sm" style="margin-top:1rem; padding:0.4rem 0.75rem;">Learn more →</a>
+      </div>
+      <div class="card">
+        <div class="card-icon teal">📦</div>
+        <h3>Inventory Management</h3>
+        <p>Fabric, accessories, threads and labels — tracked in real time. Low-stock alerts, consumption tracking and supplier information.</p>
+        <a href="features.html#inventory" class="btn btn-ghost btn-sm" style="margin-top:1rem; padding:0.4rem 0.75rem;">Learn more →</a>
+      </div>
+      <div class="card">
+        <div class="card-icon purple">🏭</div>
+        <h3>Production Management</h3>
+        <p>Plan and track cutting, stitching and finishing. Daily production updates with targets, completed quantities and bottleneck alerts.</p>
+        <a href="features.html#production" class="btn btn-ghost btn-sm" style="margin-top:1rem; padding:0.4rem 0.75rem;">Learn more →</a>
+      </div>
+      <div class="card">
+        <div class="card-icon amber">🤝</div>
+        <h3>Vendor Management</h3>
+        <p>Track all suppliers and job-work vendors. Fabric sent, work received, payment dues and vendor performance — all in one place.</p>
+        <a href="features.html#vendors" class="btn btn-ghost btn-sm" style="margin-top:1rem; padding:0.4rem 0.75rem;">Learn more →</a>
+      </div>
+      <div class="card">
+        <div class="card-icon green">👥</div>
+        <h3>Workforce Management</h3>
+        <p>Employee records, work allocations, production output and productivity summaries — with role-based access to protect sensitive information.</p>
+        <a href="features.html#workforce" class="btn btn-ghost btn-sm" style="margin-top:1rem; padding:0.4rem 0.75rem;">Learn more →</a>
+      </div>
+      <div class="card">
+        <div class="card-icon red">✅</div>
+        <h3>Quality Control</h3>
+        <p>Record inspections, defect categories, rejected quantities and rework tracking. Order-level quality reports with approval workflows.</p>
+        <a href="features.html#quality" class="btn btn-ghost btn-sm" style="margin-top:1rem; padding:0.4rem 0.75rem;">Learn more →</a>
+      </div>
+      <div class="card">
+        <div class="card-icon blue">🚚</div>
+        <h3>Dispatch & Delivery</h3>
+        <p>Packing status, dispatch details, transport information and delivery confirmation. Delayed dispatch alerts before deadlines are missed.</p>
+        <a href="features.html#dispatch" class="btn btn-ghost btn-sm" style="margin-top:1rem; padding:0.4rem 0.75rem;">Learn more →</a>
+      </div>
+      <div class="card">
+        <div class="card-icon teal">💰</div>
+        <h3>Finance & Profitability</h3>
+        <p>Order costing, expense tracking, payment collection, vendor payments and actual profit calculation. See real margins — not just revenue.</p>
+        <a href="features.html#finance" class="btn btn-ghost btn-sm" style="margin-top:1rem; padding:0.4rem 0.75rem;">Learn more →</a>
+      </div>
+      <div class="card" style="border-color:rgba(37,99,235,0.3); background:rgba(37,99,235,0.05);">
+        <div class="card-icon blue">✨</div>
+        <h3>Business Intelligence</h3>
+        <p>Factory Pulse, Profit Leak Detective, What-If Simulator and Business Memory Graph — AI-powered insights that help you make smarter decisions.</p>
+        <a href="ai-intelligence.html" class="btn btn-primary btn-sm" style="margin-top:1rem;">Explore AI →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ TEXORA TRUST ═══════════ -->
+<section class="section" style="background:rgba(37,99,235,0.02);">
+  <div class="container">
+    <div style="display:grid; grid-template-columns:1fr 1fr; gap:4rem; align-items:center;" class="reveal">
+      <div>
+        <div class="section-label">Security & Privacy</div>
+        <h2 class="section-title">TEXORA Trust.</h2>
+        <p style="color:var(--gray-400); margin-bottom:2rem; line-height:1.7;">
+          Your manufacturing data is some of the most confidential information in your business — customer orders, pricing, production capacity and supplier relationships. TEXORA is designed from the ground up with privacy and security as core features, not afterthoughts.
+        </p>
+        <ul class="feature-list" style="margin-bottom:2rem;">
+          <li>Business data ownership — you own your data</li>
+          <li>Logical data isolation between businesses</li>
+          <li>Role-based access control (Owner, Manager, Supervisor)</li>
+          <li>Voice recording consent and control</li>
+          <li>Configurable audio retention settings</li>
+          <li>AI access restricted to authorised records</li>
+          <li>Activity and login history</li>
+          <li>Data export and deletion controls</li>
+        </ul>
+        <a href="security.html" class="btn btn-secondary">Learn About Security</a>
+      </div>
+      <div>
+        <div style="display:flex; flex-direction:column; gap:1rem;">
+          <div class="card" style="padding:1.5rem;">
+            <div style="display:flex; align-items:center; gap:1rem; margin-bottom:0.75rem;">
+              <span style="font-size:1.5rem;">🔒</span>
+              <h4 style="color:white; font-size:1rem;">Data Isolation</h4>
+            </div>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Every business's data is logically isolated. No cross-company data exposure. Your competitor cannot access your records.</p>
+          </div>
+          <div class="card" style="padding:1.5rem;">
+            <div style="display:flex; align-items:center; gap:1rem; margin-bottom:0.75rem;">
+              <span style="font-size:1.5rem;">👤</span>
+              <h4 style="color:white; font-size:1rem;">Role-Based Access</h4>
+            </div>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Employees see only what they need. Production workers see production. Accountants see finance. You control who sees what.</p>
+          </div>
+          <div class="card" style="padding:1.5rem;">
+            <div style="display:flex; align-items:center; gap:1rem; margin-bottom:0.75rem;">
+              <span style="font-size:1.5rem;">🎤</span>
+              <h4 style="color:white; font-size:1rem;">Voice Privacy Controls</h4>
+            </div>
+            <p style="font-size:0.875rem; color:var(--gray-500);">Recording consent, clear microphone status, configurable retention periods and recording deletion controls — all in your hands.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ═══════════ CTA ═══════════ -->
+<section class="section">
+  <div class="container">
+    <div class="cta-section reveal">
+      <div style="position:relative; z-index:2;">
+        <div class="section-label" style="margin-bottom:1.5rem;">Get Started</div>
+        <h2 style="color:white; margin-bottom:1rem;">Ready to Transform Your Garment Business?</h2>
+        <p style="color:var(--gray-400); font-size:1.1rem; max-width:560px; margin:0 auto 2.5rem; line-height:1.7;">
+          Explore the complete TEXORA platform. See the dashboard, try the AI demo and understand how connected intelligence transforms apparel manufacturing.
+        </p>
+        <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+          <a href="dashboard.html" class="btn btn-primary btn-lg">Open Dashboard Demo</a>
+          <a href="ai-demo.html" class="btn btn-secondary btn-lg">Experience AI Demo</a>
+          <a href="contact.html" class="btn btn-ghost btn-lg">Request a Demo</a>
+        </div>
+        <p style="color:var(--gray-600); font-size:0.8rem; margin-top:1.5rem;">
+          TEXORA AI — The Intelligence Behind Every Order.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  // Font fallback
+  document.fonts && document.fonts.ready.then(() => {});
+
+  // Init
+  buildFooter();
+  initScrollReveal();
+
+  // Animate KPI counters on scroll
+  const counters = document.querySelectorAll('.hero-stat .value');
+  // Simple hero-stat animation already visible
+</script>
+</body>
+</html>

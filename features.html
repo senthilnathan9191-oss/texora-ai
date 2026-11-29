@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Features — TEXORA AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/texora.css"/>
+  <style>
+    .feature-section { padding: 4rem 0; }
+    .feature-section:nth-child(even) { background: rgba(37,99,235,0.015); }
+    .feature-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2rem; }
+    .feature-icon-lg { width: 56px; height: 56px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex-shrink: 0; }
+  </style>
+</head>
+<body>
+<script src="js/app.js"></script>
+<script>buildNav('features.html');</script>
+
+<div class="page-header">
+  <div class="container">
+    <div class="section-label">Features</div>
+    <h1 class="section-title">Every Feature Your<br>Garment Business Needs.</h1>
+    <p class="section-subtitle" style="margin:0 auto;">Detailed capabilities across all 9 connected modules plus AI intelligence features.</p>
+  </div>
+</div>
+
+<!-- ═══ VOICE AI ═══ -->
+<section class="feature-section" id="voice">
+  <div class="container reveal">
+    <div class="feature-header">
+      <div class="feature-icon-lg" style="background:rgba(37,99,235,0.15);color:var(--blue-400);">🎤</div>
+      <div>
+        <h2 style="color:white;font-size:1.5rem;">Voice-First AI Assistant</h2>
+        <p style="color:var(--gray-500);font-size:0.9rem;">The main differentiator. Talk to your factory naturally.</p>
+      </div>
+    </div>
+    <div class="grid-3">
+      <div class="card"><h3>Natural Language</h3><p>Create orders, query stock, update production — all by speaking naturally. No menus or forms required.</p></div>
+      <div class="card"><h3>Tamil · Tanglish · English</h3><p>Designed for Indian manufacturers. TEXORA understands Tamil commands, Tanglish and English — whatever feels natural.</p></div>
+      <div class="card"><h3>Structured Extraction</h3><p>Spoken instructions are converted to structured records: customer, quantity, fabric, deadline — all extracted automatically.</p></div>
+      <div class="card"><h3>Confirmation Before Changes</h3><p>Before creating or modifying records, TEXORA reads back what it understood and asks for confirmation.</p></div>
+      <div class="card"><h3>Conversation Context</h3><p>Ask follow-up questions naturally. TEXORA remembers the context — no need to repeat yourself.</p></div>
+      <div class="card"><h3>Text Alternative</h3><p>Prefer typing? The text input works identically. Voice and text use the same AI engine.</p></div>
+    </div>
+    <div style="margin-top:1.5rem;">
+      <h4 style="color:white;font-size:0.9rem;margin-bottom:1rem;">Example Voice Commands:</h4>
+      <div class="grid-2" style="gap:0.75rem;">
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:0.75rem 1rem;font-size:0.85rem;color:var(--blue-400);font-style:italic;">"TEXORA, create a new order for 500 T-shirts."</div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:0.75rem 1rem;font-size:0.85rem;color:var(--teal-400);font-style:italic;">"How much black cotton fabric is available?"</div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:0.75rem 1rem;font-size:0.85rem;color:var(--amber-400);font-style:italic;">"Which orders are delayed?"</div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:0.75rem 1rem;font-size:0.85rem;color:var(--green-400);font-style:italic;">"Calculate the profit from order TX1042."</div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:0.75rem 1rem;font-size:0.85rem;color:var(--purple-400);font-style:italic;">"Show pending vendor payments."</div>
+        <div style="background:rgba(255,255,255,0.03);border:1px solid rgba(255,255,255,0.06);border-radius:8px;padding:0.75rem 1rem;font-size:0.85rem;color:var(--red-400);font-style:italic;">"How much production was completed today?"</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ ORDERS ═══ -->
+<section class="feature-section" id="orders">
+  <div class="container reveal">
+    <div class="feature-header">
+      <div class="feature-icon-lg" style="background:rgba(37,99,235,0.15);color:var(--blue-400);">📋</div>
+      <div><h2 style="color:white;font-size:1.5rem;">Order Management</h2><p style="color:var(--gray-500);font-size:0.9rem;">Complete customer order lifecycle from receipt to delivery.</p></div>
+    </div>
+    <div class="grid-2" style="gap:3rem;align-items:start;">
+      <ul class="feature-list">
+        <li>Create and manage customer orders</li>
+        <li>Customer details and contact information</li>
+        <li>Auto-generated order numbers</li>
+        <li>Garment type, quantity, sizes and colours</li>
+        <li>Fabric requirements per order</li>
+        <li>Unit price and total value</li>
+        <li>Delivery deadline tracking</li>
+        <li>Order status with live updates</li>
+        <li>Production progress per order</li>
+        <li>Order-wise profitability calculation</li>
+        <li>Payment collection tracking</li>
+      </ul>
+      <div>
+        <h4 style="color:white;margin-bottom:1rem;">Order Lifecycle:</h4>
+        <div class="timeline" style="flex-wrap:wrap;">
+          <div class="timeline-step"><div class="timeline-circle done">1</div><div class="timeline-label">Received</div></div>
+          <div class="timeline-connector done"></div>
+          <div class="timeline-step"><div class="timeline-circle done">2</div><div class="timeline-label">Planning</div></div>
+          <div class="timeline-connector done"></div>
+          <div class="timeline-step"><div class="timeline-circle active">3</div><div class="timeline-label">Production</div></div>
+          <div class="timeline-connector"></div>
+          <div class="timeline-step"><div class="timeline-circle pending">4</div><div class="timeline-label">QC</div></div>
+          <div class="timeline-connector"></div>
+          <div class="timeline-step"><div class="timeline-circle pending">5</div><div class="timeline-label">Packing</div></div>
+          <div class="timeline-connector"></div>
+          <div class="timeline-step"><div class="timeline-circle pending">6</div><div class="timeline-label">Dispatch</div></div>
+          <div class="timeline-connector"></div>
+          <div class="timeline-step"><div class="timeline-circle pending">7</div><div class="timeline-label">Delivered</div></div>
+        </div>
+        <a href="dashboard.html" class="btn btn-primary btn-sm" style="margin-top:1.5rem;">See Orders in Dashboard →</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ INVENTORY ═══ -->
+<section class="feature-section" id="inventory">
+  <div class="container reveal">
+    <div class="feature-header">
+      <div class="feature-icon-lg" style="background:rgba(20,184,166,0.15);color:var(--teal-400);">📦</div>
+      <div><h2 style="color:white;font-size:1.5rem;">Inventory Management</h2><p style="color:var(--gray-500);font-size:0.9rem;">Real-time fabric, material and accessory tracking.</p></div>
+    </div>
+    <div class="grid-2" style="gap:3rem;">
+      <ul class="feature-list">
+        <li>Fabric inventory (cotton, polyester, blends)</li>
+        <li>Raw materials tracking</li>
+        <li>Accessories — threads, buttons, zippers, labels</li>
+        <li>Stock quantities with unit tracking</li>
+        <li>Material consumption per order</li>
+        <li>Stock movement history</li>
+        <li>Low-stock alerts with configurable thresholds</li>
+        <li>Supplier information per material</li>
+        <li>Reserved vs available quantities</li>
+        <li>Inventory forecasting based on orders</li>
+      </ul>
+      <div class="card">
+        <h3>How Inventory Links to Orders</h3>
+        <p style="margin-bottom:1rem;">When you create an order, TEXORA automatically checks if sufficient materials are available. If not, it creates an alert with the exact shortfall quantity and the supplier to contact.</p>
+        <div class="alert alert-warning" style="margin-bottom:0;">
+          <span class="alert-icon">⚠️</span>
+          <div class="alert-content">
+            <div class="alert-title">Example: Cotton Pique Shortage</div>
+            <div class="alert-desc">TX1043 requires 320m but only 180m available. TEXORA alerts you automatically — with the supplier name and quantity to order.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ PRODUCTION ═══ -->
+<section class="feature-section" id="production">
+  <div class="container reveal">
+    <div class="feature-header">
+      <div class="feature-icon-lg" style="background:rgba(168,85,247,0.15);color:var(--purple-400);">🏭</div>
+      <div><h2 style="color:white;font-size:1.5rem;">Production Management</h2><p style="color:var(--gray-500);font-size:0.9rem;">Track cutting, stitching and finishing in real time.</p></div>
+    </div>
+    <div class="grid-2" style="gap:3rem;">
+      <ul class="feature-list">
+        <li>Production planning per order</li>
+        <li>Cutting stage tracking</li>
+        <li>Stitching progress monitoring</li>
+        <li>Finishing stage tracking</li>
+        <li>Daily production updates</li>
+        <li>Target vs completed quantities</li>
+        <li>Pending quantities per order</li>
+        <li>Production bottleneck detection</li>
+        <li>Delay alerts before deadlines</li>
+        <li>Delivery deadline countdown</li>
+      </ul>
+      <div class="card">
+        <h3>Visual Production Dashboard</h3>
+        <p style="margin-bottom:1rem;">See every order's production status at a glance — with stage-wise progress bars and estimated completion dates.</p>
+        <div style="display:flex;flex-direction:column;gap:0.75rem;">
+          <div><div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;"><span style="font-size:0.82rem;color:var(--gray-400);">✂️ Cutting</span><span style="font-size:0.8rem;color:white;font-weight:600;">85%</span></div><div style="height:7px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;"><div style="width:85%;height:100%;background:var(--blue-500);border-radius:3px;"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;"><span style="font-size:0.82rem;color:var(--gray-400);">🧵 Stitching</span><span style="font-size:0.8rem;color:white;font-weight:600;">62%</span></div><div style="height:7px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;"><div style="width:62%;height:100%;background:var(--teal-500);border-radius:3px;"></div></div></div>
+          <div><div style="display:flex;justify-content:space-between;margin-bottom:0.3rem;"><span style="font-size:0.82rem;color:var(--gray-400);">✨ Finishing</span><span style="font-size:0.8rem;color:white;font-weight:600;">48%</span></div><div style="height:7px;background:rgba(255,255,255,0.08);border-radius:3px;overflow:hidden;"><div style="width:48%;height:100%;background:var(--purple-500);border-radius:3px;"></div></div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ VENDORS ═══ -->
+<section class="feature-section" id="vendors">
+  <div class="container reveal">
+    <div class="feature-header">
+      <div class="feature-icon-lg" style="background:rgba(245,158,11,0.15);color:var(--amber-400);">🤝</div>
+      <div><h2 style="color:white;font-size:1.5rem;">Vendor & Job-Work Management</h2><p style="color:var(--gray-500);font-size:0.9rem;">Track suppliers, job-work and vendor performance.</p></div>
+    </div>
+    <div class="grid-2" style="gap:3rem;">
+      <ul class="feature-list">
+        <li>Vendor database with contact details</li>
+        <li>Supplier information and rating</li>
+        <li>Job-work allocation and tracking</li>
+        <li>Fabric sent and received quantities</li>
+        <li>Stitching and finishing updates from vendors</li>
+        <li>Vendor payments — paid and payable</li>
+        <li>Pending work tracking per vendor</li>
+        <li>Delivery tracking for job-work</li>
+        <li>Vendor performance history and rating</li>
+      </ul>
+      <ul class="feature-list">
+        <li>Multiple vendor types — fabric, stitching, finishing, logistics, embroidery</li>
+        <li>Payment due reminders</li>
+        <li>Vendor-wise cost analysis</li>
+        <li>Job-work reconciliation</li>
+        <li>Material wastage tracking at vendor</li>
+        <li>Vendor comparison for new allocations</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ WORKFORCE ═══ -->
+<section class="feature-section" id="workforce">
+  <div class="container reveal">
+    <div class="feature-header">
+      <div class="feature-icon-lg" style="background:rgba(34,197,94,0.15);color:var(--green-400);">👥</div>
+      <div><h2 style="color:white;font-size:1.5rem;">Workforce Management</h2><p style="color:var(--gray-500);font-size:0.9rem;">Employee records, task allocation and productivity.</p></div>
+    </div>
+    <div class="grid-2" style="gap:3rem;">
+      <ul class="feature-list">
+        <li>Employee records and profiles</li>
+        <li>Assigned production tasks per employee</li>
+        <li>Work allocation management</li>
+        <li>Daily work output tracking</li>
+        <li>Production output per worker</li>
+        <li>Attendance records (where authorised)</li>
+        <li>Workforce productivity summaries</li>
+      </ul>
+      <div class="card">
+        <h3>🔒 Role-Based Access</h3>
+        <p>Employee information is protected through configurable role-based permissions. Production supervisors see work allocation. Financial data is restricted to authorised roles only. Personal information requires HR Manager access.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══ QUALITY ═══ -->
+<section class="feature-section" id="quality">
+  <div class="container reveal">
+    <div class="feature-header">
+      <div class="feature-icon-lg" style="background:rgba(239,68,68,0.15);color:var(--red-400);">✅</div>
+      <div><h2 style="color:white;font-size:1.5rem;">Quality Control</h2><p style="color:var(--gray-500);font-size:0.9rem;">Inspection, defect tracking and quality approval.</p></div>
+    </div>
+    <ul class="feature-list" style="max-width:600px;">
+      <li>Quality inspection records per order</li>
+      <li>Defect categories (stitching, colour, sizing, finishing)</li>
+      <li>Rejected quantities tracking</li>
+      <li>Rework tracking and costs</li>
+      <li>Quality approval workflow</li>
+      <li>Order-level quality reports</li>
+      <li>Rejection rate monitoring</li>
+      <li>Quality trends across orders</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══ DISPATCH ═══ -->
+<section class="feature-section" id="dispatch">
+  <div class="container reveal">
+    <div class="feature-header">
+      <div class="feature-icon-lg" style="background:rgba(37,99,235,0.15);color:var(--blue-400);">🚚</div>
+      <div><h2 style="color:white;font-size:1.5rem;">Dispatch & Delivery</h2><p style="color:var(--gray-500);font-size:0.9rem;">Packing, dispatch and delivery confirmation.</p></div>
+    </div>
+    <ul class="feature-list" style="max-width:600px;">
+      <li>Packing status per order</li>
+      <li>Dispatch details and scheduling</li>
+      <li>Delivery date tracking</li>
+      <li>Transport information and vendor</li>
+      <li>Delivery confirmation records</li>
+      <li>Delayed dispatch alerts</li>
+      <li>Multi-shipment support</li>
+    </ul>
+  </div>
+</section>
+
+<!-- ═══ FINANCE ═══ -->
+<section class="feature-section" id="finance">
+  <div class="container reveal">
+    <div class="feature-header">
+      <div class="feature-icon-lg" style="background:rgba(20,184,166,0.15);color:var(--teal-400);">💰</div>
+      <div><h2 style="color:white;font-size:1.5rem;">Finance & Profitability</h2><p style="color:var(--gray-500);font-size:0.9rem;">Real costs. Real profits. Not just revenue.</p></div>
+    </div>
+    <div class="grid-2" style="gap:3rem;align-items:start;">
+      <ul class="feature-list">
+        <li>Order-level costing breakdown</li>
+        <li>Fabric costs per order</li>
+        <li>Labour cost tracking</li>
+        <li>Job-work cost allocation</li>
+        <li>Accessories and materials cost</li>
+        <li>Transportation expenses</li>
+        <li>Other operational expenses</li>
+        <li>Customer payment tracking</li>
+        <li>Vendor payment management</li>
+        <li>Outstanding balances</li>
+        <li>Revenue and expense summaries</li>
+        <li>Order-wise profit calculations</li>
+      </ul>
+      <div class="card" style="border-color:rgba(20,184,166,0.3);">
+        <h3>Revenue ≠ Profit</h3>
+        <p style="margin-bottom:1rem;">TEXORA clearly shows the difference between revenue, expenses and actual estimated profit. We never present revenue as profit.</p>
+        <div style="display:flex;flex-direction:column;gap:0.6rem;">
+          <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);"><span style="color:var(--gray-400);font-size:0.85rem;">Order Revenue</span><span style="color:var(--green-400);font-weight:700;">₹2,22,000</span></div>
+          <div style="display:flex;justify-content:space-between;padding:0.5rem 0;border-bottom:1px solid rgba(255,255,255,0.06);"><span style="color:var(--gray-400);font-size:0.85rem;">Total Expenses</span><span style="color:var(--red-400);font-weight:700;">₹1,55,000</span></div>
+          <div style="display:flex;justify-content:space-between;padding:0.5rem 0;"><span style="color:white;font-weight:700;">Estimated Profit</span><span style="color:var(--teal-400);font-weight:800;">₹67,000 (30.2%)</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<section class="section-sm">
+  <div class="container">
+    <div class="cta-section reveal">
+      <div style="position:relative;z-index:2;">
+        <h2 style="color:white;margin-bottom:1rem;">Explore Every Feature in the Dashboard</h2>
+        <p style="color:var(--gray-400);max-width:500px;margin:0 auto 2rem;">See all modules working together with realistic sample data from an Indian garment manufacturer.</p>
+        <div style="display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+          <a href="dashboard.html" class="btn btn-primary btn-lg">Open Dashboard Demo</a>
+          <a href="ai-intelligence.html" class="btn btn-secondary btn-lg">AI Intelligence →</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>buildFooter();initScrollReveal();</script>
+</body>
+</html>
