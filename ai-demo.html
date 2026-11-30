@@ -302,6 +302,76 @@ const demoResponses = {
   }),
 };
 
+// ── Phonetic word normalizer for manufacturing speech ─────────────
+// Fixes common mis-hearings of garment/factory terms
+function normalizeVoice(text) {
+  return text
+    // Order numbers
+    .replace(/\btx\s*10\s*42\b/gi, 'tx1042')
+    .replace(/\bt\s*x\s*1042\b/gi, 'tx1042')
+    .replace(/\border\s*1042\b/gi, 'tx1042')
+    .replace(/\b(tea|tee|te)\s*x\s*1042\b/gi, 'tx1042')
+    .replace(/\b1042\b/g, 'tx1042')
+    // Fabric terms mis-heard
+    .replace(/\bpeak\b/gi, 'pique')
+    .replace(/\bpick\b/gi, 'pique')
+    .replace(/\bfab\b/gi, 'fabric')
+    .replace(/\bclot\b/gi, 'cloth')
+    .replace(/\bray on\b/gi, 'rayon')
+    .replace(/\bpoly\b/gi, 'polyester')
+    .replace(/\bthread\b/gi, 'thread')
+    // Financial terms
+    .replace(/\bpay man\b/gi, 'payment')
+    .replace(/\bpay meant\b/gi, 'payment')
+    .replace(/\bpro fit\b/gi, 'profit')
+    .replace(/\bmarching\b/gi, 'margin')
+    .replace(/\bexpense is\b/gi, 'expenses')
+    .replace(/\brevenue\b/gi, 'revenue')
+    // Production terms
+    .replace(/\bstitching\b/gi, 'stitching')
+    .replace(/\bstitchen\b/gi, 'stitching')
+    .replace(/\bcuttin\b/gi, 'cutting')
+    .replace(/\bfinishing\b/gi, 'finishing')
+    .replace(/\bpiecing\b/gi, 'pieces')
+    .replace(/\bpiece is\b/gi, 'pieces')
+    // Tanglish common mis-hearings
+    .replace(/\benna\b/gi, 'enna')
+    .replace(/\banna\b/gi, 'enna')
+    .replace(/\bena\b/gi, 'enna')
+    .replace(/\byenna\b/gi, 'enna')
+    .replace(/\bfactory coo\b/gi, 'factory ku')
+    .replace(/\bfactory who\b/gi, 'factory ku')
+    .replace(/\bfactory cue\b/gi, 'factory ku')
+    .replace(/\bover all\b/gi, 'overall')
+    .replace(/\bsit you ation\b/gi, 'situation')
+    .replace(/\bvender\b/gi, 'vendor')
+    .replace(/\bvenders\b/gi, 'vendor')
+    .replace(/\bsupplyer\b/gi, 'supplier')
+    .replace(/\bdelayed\b/gi, 'delay')
+    .replace(/\brisk\b/gi, 'risk')
+    .replace(/\bdelays\b/gi, 'delay')
+    .replace(/\bpending\b/gi, 'pending')
+    .replace(/\binventory\b/gi, 'inventory')
+    .replace(/\bin ventory\b/gi, 'inventory')
+    .replace(/\bstock\b/gi, 'stock')
+    .replace(/\bproduction\b/gi, 'production')
+    .replace(/\bpro duction\b/gi, 'production');
+}
+
+// ── Try ALL alternatives, return best matching response ───────────
+// allAlternatives = array of transcript strings from speech engine
+function findBestFromAlternatives(allAlternatives) {
+  const isFallback = (r) => r && r.text && r.text.startsWith("I heard:");
+  for (const alt of allAlternatives) {
+    const normalized = normalizeVoice(alt);
+    const response = findDemoResponse(normalized);
+    if (!isFallback(response)) return { response, used: normalized };
+  }
+  // All alternatives are fallback — use the first one (best confidence)
+  const normalized = normalizeVoice(allAlternatives[0]);
+  return { response: findDemoResponse(normalized), used: normalized };
+}
+
 function findDemoResponse(query) {
   // Normalize: lowercase, remove punctuation, collapse spaces
   const q = query.toLowerCase()
@@ -426,7 +496,10 @@ function askDemo(text) {
   sendDemoMsg();
 }
 
-function sendDemoMsg() {
+// Stored voice alternatives for multi-alternative matching
+let voiceAlternatives = [];
+
+function sendDemoMsg(fromVoice) {
   const input = document.getElementById('demoInput');
   const text = input.value.trim();
   if (!text) return;
@@ -435,7 +508,15 @@ function sendDemoMsg() {
   showTyping();
   setTimeout(() => {
     removeTyping();
-    const response = findDemoResponse(text);
+    let response;
+    if (fromVoice && voiceAlternatives.length > 1) {
+      // Try all alternatives — pick first non-fallback
+      const best = findBestFromAlternatives(voiceAlternatives);
+      response = best.response;
+      voiceAlternatives = [];
+    } else {
+      response = findDemoResponse(normalizeVoice(text));
+    }
     addDemoMsg('ai', response.text, response.card);
   }, 800 + Math.random() * 400);
 }
@@ -493,25 +574,27 @@ function startVoice() {
     clearTimeout(silenceTimer);
     let interimText = '';
     let finalText   = '';
+    let allAlts     = [];   // collect every alternative from every final result
 
     for (let i = event.resultIndex; i < event.results.length; i++) {
       const result = event.results[i];
-      // Pick best alternative using confidence score
-      let bestText = result[0].transcript;
-      let bestConf = result[0].confidence || 0;
-      for (let j = 1; j < result.length; j++) {
-        if ((result[j].confidence || 0) > bestConf) {
-          bestConf = result[j].confidence || 0;
-          bestText = result[j].transcript;
+      if (result.isFinal) {
+        // Collect ALL alternatives from this final result
+        for (let j = 0; j < result.length; j++) {
+          allAlts.push(result[j].transcript);
         }
+        finalText += result[0].transcript; // display top-1
+      } else {
+        interimText += result[0].transcript;
       }
-      if (result.isFinal) finalText += bestText;
-      else interimText += bestText;
     }
 
     const displayText = finalText || interimText;
     input.value = displayText;
     lastTranscript = displayText;
+
+    // Store alternatives for multi-alternative matching on submit
+    if (allAlts.length) voiceAlternatives = allAlts;
 
     // Show live "heard" feedback
     if (displayText) {
@@ -524,7 +607,7 @@ function startVoice() {
       silenceTimer = setTimeout(() => {
         if (isListening && input.value.trim()) {
           stopVoice();
-          setTimeout(sendDemoMsg, 200);
+          setTimeout(() => sendDemoMsg(true), 200);  // pass fromVoice=true
         }
       }, 1800);
     }
