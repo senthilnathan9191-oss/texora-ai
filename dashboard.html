@@ -858,39 +858,68 @@ function findAIReply(query) {
     .replace(/\s+/g, ' ').trim();
   const has = (...words) => words.some(w => q.includes(w));
 
-  if ((has('tx1042','1042') && has('profit','cost','margin','earn','money','how much'))) return aiReplies.profit();
+  // TX1042 specific
+  if (has('tx1042','1042') && has('profit','cost','margin','earn','money','how much')) return aiReplies.profit();
+  if (has('tx1042','1042') && has('fabric','cloth','material','cotton')) return aiReplies.fabric();
   if (has('tx1042','order 1042','1042 order')) return aiReplies.tx1042();
-  if (has('risk','delay','delayed','late','problem','issue','behind','overdue','trouble',
-          'at risk','which order','yeppa','eppo','late aagum','late agum','பிரச்சனை'))
+
+  // Risk / Delay
+  if (has('risk','delay','delayed','late','problem','issue','concern','behind','overdue',
+          'trouble','at risk','which order','critical','urgent','warning','பிரச்சனை'))
     return aiReplies.risk();
+
+  // Fabric / Inventory
   if (has('fabric','cloth','cotton','material','stock','inventory','metre','meter',
           'thread','button','zipper','polyester','rayon','voile','துணி','பருத்தி',
-          'fabric stock','cloth stock','fabric available','how much fabric'))
+          'how much fabric','fabric stock','cloth stock','fabric available','raw material'))
     return aiReplies.fabric();
-  if (has('payment','pay','paid','collection','collect','overdue','outstanding','money due',
-          'pending payment','invoice','bill','unpaid','receivable','பணம்','dues',
-          'customer pay','how much money','yenna payment','payment enna'))
+
+  // Payment
+  if (has('payment','pay','paid','collection','collect','overdue','outstanding','money',
+          'due','pending payment','receivable','invoice','bill','unpaid','பணம்',
+          'customer payment','how much money','dues','who owes','collect money'))
     return aiReplies.payment();
-  if (has('profit','cost','margin','expense','earn','income','loss','லாபம்','செலவு',
-          'how much profit','calculate profit','show profit'))
+
+  // Profit / Cost
+  if (has('profit','cost','margin','expense','earn','income','revenue','loss',
+          'லாபம்','செலவு','how much profit','calculate profit','profitability'))
     return aiReplies.profit();
+
+  // Production
   if (has('production','produced','pieces','stitch','stitching','cutting','finishing',
-          'packing','completed','today','daily','output','how many','work done','progress',
-          'inniki','innaiku','இன்று','yenna production','how much production'))
+          'packing','completed','daily output','work done','progress','how many pieces',
+          'inniki','innaiku','இன்று','how much production','units done'))
     return aiReplies.production();
-  if (has('vendor','supplier','job work','jobwork','outsource','partner',
+
+  // Vendor
+  if (has('vendor','supplier','job work','jobwork','outsource','contractor',
           'vendor pay','pay vendor','vendor due','yenna vendor'))
     return aiReplies.vendor();
-  if (has('என்ன','ஆர்டர்','பணம்','துணி','பிரச்சனை','இன்று','லாபம்',
-          'yenna','enna','epdi','yepdi','eppa','yeppa','paru','parunga','sollungo'))
-    return aiReplies.tamil();
-  if (has('factory','overall','summary','status','situation','overview',
-          'what happening','whats happening','tell me','show me','full report',
-          'update','daily report','briefing','everything','all order','general',
-          'enna nadakuthu','what going on','factory ku enna'))
+
+  // Today / now
+  if (has('today','right now','currently','this moment','inniki','what happening',
+          'whats happening','what is happening'))
     return aiReplies.factory();
 
-  return `I heard: **"${query}"**\n\nTry asking:\n• "Which orders are at risk?"\n• "Cotton fabric stock status"\n• "Pending customer payments"\n• "TX1042 order details"\n• "Today's production"\n• "Factory overall status"\n\n*Tip: Speak clearly, close to your mic.*`;
+  // Orders general
+  if (has('order','orders','how many order','all order','show order',
+          'order status','customer order','order list'))
+    return aiReplies.risk();
+
+  // Tamil / Tanglish
+  if (has('என்ன','ஆர்டர்','பணம்','துணி','பிரச்சனை','இன்று','லாபம்',
+          'yenna','enna','epdi','eppa','yeppa','paru','parunga','sollungo','பாரு'))
+    return aiReplies.tamil();
+
+  // Factory / Overview — broad
+  if (has('factory','overall','summary','status','situation','overview','report',
+          'update','briefing','brief','everything','general','tell me','show me',
+          'how is','how are','how doing','are we','give me','business','any update',
+          'full report','factory ku enna','enna nadakuthu'))
+    return aiReplies.factory();
+
+  // ── CATCH-ALL: Always answer — return factory overview ──────────
+  return aiReplies.factory();
 }
 
 function addMsg(role, text) {

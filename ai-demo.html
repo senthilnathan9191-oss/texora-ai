@@ -373,93 +373,105 @@ function findBestFromAlternatives(allAlternatives) {
 }
 
 function findDemoResponse(query) {
-  // Normalize: lowercase, remove punctuation, collapse spaces
   const q = query.toLowerCase()
     .replace(/[?!.,;:'"]/g, ' ')
     .replace(/\s+/g, ' ').trim();
 
   const has = (...words) => words.some(w => q.includes(w));
 
-  // ── TX1042 + fabric (specific) ───────────────────────────────
-  if ((has('tx1042','order 1042','1042') && has('fabric','cloth','material','cotton','metre','meter')))
+  // ── TX1042 + fabric specific ──────────────────────────────────
+  if (has('tx1042','1042') && has('fabric','cloth','material','cotton','metre','meter'))
     return demoResponses.fabricTx1042();
 
   // ── TX1042 + profit/cost ──────────────────────────────────────
-  if ((has('tx1042','1042') && has('profit','cost','margin','earn','income','money','how much')))
+  if (has('tx1042','1042') && has('profit','cost','margin','earn','income','money','how much'))
     return demoResponses.profit();
 
   // ── TX1042 general ────────────────────────────────────────────
-  if (has('tx1042','order 1042','t x 1042','1042 order'))
+  if (has('tx1042','order 1042','t x 1042','1042 order','order number 1042'))
     return demoResponses.tx1042();
 
-  // ── Risk / Delay ──────────────────────────────────────────────
-  if (has('risk','delay','delayed','late','problem','issue','concern','behind','overdue','trouble',
-          'at risk','which order','yeppa','eppo','late aagum','late agum','late aagiduchu',
-          'என்ன problem','பிரச்சனை','ஆர்டர் problem','problem order'))
+  // ── Specific order risk / delay ───────────────────────────────
+  if (has('risk','delay','delayed','late','problem','issue','concern','behind schedule',
+          'overdue','trouble','at risk','which order','critical','urgent','warning',
+          'yeppa','eppo','late aagum','late agum','பிரச்சனை','problem'))
     return demoResponses.risk();
 
-  // ── Inventory Forecast ────────────────────────────────────────
-  if (has('forecast','predict','next week','future','upcoming','anticipate','yeppadi irukum'))
+  // ── Inventory forecast ────────────────────────────────────────
+  if (has('forecast','predict','next week','future','upcoming','anticipate','reorder',
+          'yeppadi irukum','next month'))
     return demoResponses.forecast();
 
   // ── Fabric / Stock / Inventory ────────────────────────────────
-  if (has('fabric','cloth','cotton','material','stock','inventory','metre','meter','thread',
-          'button','zipper','accessory','accessories','polyester','rayon','voile','pique',
-          'துணி','பருத்தி','கம்பி','stock irukka','stock paru','fabric irukka',
-          'how much fabric','available fabric','fabric available','fabric stock',
-          'cloth stock','what fabric','yenna fabric','fabric yenna'))
+  if (has('fabric','cloth','cotton','material','stock','inventory','metre','meter',
+          'thread','button','zipper','accessory','accessories','polyester','rayon',
+          'voile','pique','துணி','பருத்தி','how much fabric','fabric available',
+          'fabric stock','cloth stock','yenna fabric','raw material','how much stock'))
     return demoResponses.fabric();
 
-  // ── Payment / Money ───────────────────────────────────────────
-  if (has('payment','pay','paid','collection','collect','overdue','outstanding','money','due',
-          'pending payment','customer pay','receive','receivable','invoice','bill','unpaid',
-          'பணம்','பணம் வர','payment வர','payment வரல','customer payment','how much money',
-          'yenna payment','payment enna','eppa pay','payment eppa','dues'))
+  // ── Payments ──────────────────────────────────────────────────
+  if (has('payment','pay','paid','collection','collect','overdue','outstanding',
+          'money','due','pending payment','customer pay','receivable','invoice',
+          'bill','unpaid','பணம்','customer payment','how much money','dues',
+          'yenna payment','payment enna','how much pending','who owes','collect money',
+          'money pending','receive money','customer money','customer due'))
     return demoResponses.payment();
 
-  // ── Profit / Cost / Margin ────────────────────────────────────
-  if (has('profit','cost','margin','expense','earn','income','revenue','loss','gain','money earn',
-          'லாபம்','செலவு','how much profit','profit yenna','profit enna','cost enna',
-          'how much earn','calculate profit','show profit','order profit'))
+  // ── Profit / Cost ─────────────────────────────────────────────
+  if (has('profit','cost','margin','expense','earn','income','revenue','loss',
+          'gain','லாபம்','செலவு','how much profit','calculate profit','show profit',
+          'how profitable','profitability','spending','how much spend'))
     return demoResponses.profit();
 
-  // ── Production / Output / Work ────────────────────────────────
-  if (has('production','produced','pieces','stitch','stitching','cutting','finishing','packing',
-          'completed','today','daily','output','work','how many','work done','progress',
-          'stitched','cut','packed','finish','how much work','inniki','innaiku','இன்று',
-          'production enna','yenna production','how much production','production epdi'))
+  // ── Production / Work done today ─────────────────────────────
+  if (has('production','produced','pieces','stitch','stitching','cutting','finishing',
+          'packing','completed','daily output','how many pieces','work done','progress',
+          'stitched','how much work','inniki','innaiku','இன்று','how much production',
+          'production status','what produced','pieces done','units done','how many made'))
     return demoResponses.production();
 
-  // ── Top Vendors / Best Vendors ────────────────────────────────
-  if (has('top vendor','best vendor','best supplier','rating','rated','performance',
-          'good vendor','yaar best','who is best'))
+  // ── Top vendors ───────────────────────────────────────────────
+  if (has('top vendor','best vendor','best supplier','highest rated','good vendor',
+          'vendor rating','supplier rating','who is best vendor','best partner'))
     return demoResponses.topVendors();
 
-  // ── Vendor / Supplier / Job-work ─────────────────────────────
-  if (has('vendor','supplier','job work','jobwork','outsource','partner','send fabric',
-          'vendor pay','pay vendor','vendor due','vendor payment','job-work',
-          'vendor enna','yenna vendor','vendor paru'))
+  // ── Vendor / Supplier ─────────────────────────────────────────
+  if (has('vendor','supplier','job work','jobwork','outsource','partner',
+          'vendor pay','pay vendor','vendor due','vendor payment','contractor',
+          'yenna vendor','vendor status','how many vendors','vendor list'))
     return demoResponses.vendor();
 
-  // ── Tamil / Tamil specific ────────────────────────────────────
-  if (has('என்ன','ஆர்டர்','பணம்','துணி','பிரச்சனை','இன்று','லாபம்','செலவு',
-          'yenna','enna','epdi','yepdi','eppa','yeppa','paru','parunga','sollungo',
-          'சொல்லுங்க','சொல்லு','பாரு','பாருங்க'))
-    return demoResponses.tamil();
-
-  // ── Factory / Overall / Summary ───────────────────────────────
-  if (has('factory','overall','summary','status','situation','overview','today status',
-          'what happening','what is happening','whats happening','tell me','show me',
-          'full report','report','update','daily report','briefing','brief',
-          'factory enna','factory ku enna','enna nadakuthu','what going on',
-          'general','everything','all order','all orders'))
+  // ── Today / What's happening ─────────────────────────────────
+  // Catches: "what's happening today", "tell me about today", "today update" etc.
+  if (has('today','right now','currently','at the moment','this moment',
+          'what happening','whats happening','what is happening now',
+          'inniki','innaiku'))
     return demoResponses.factory();
 
-  // ── Fallback with smarter suggestions ────────────────────────
-  return {
-    text: `I heard: **"${query}"**\n\nI didn't quite catch that in the sample data. Try asking:\n\n• "Which orders are at risk?"\n• "Cotton fabric stock status"\n• "Pending customer payments"\n• "TX1042 order details"\n• "Today's production"\n• "Vendor payment dues"\n• "Factory overall status"\n\nOr try Tamil: **"Factory ku overall enna situation?"**\n\n*Tip: Speak clearly and avoid background noise for best results.*`,
-    card: null
-  };
+  // ── Orders general ────────────────────────────────────────────
+  if (has('order','orders','how many order','all order','show order','list order',
+          'my order','customer order','order status','order list','how many customer'))
+    return demoResponses.risk(); // risk gives full order overview
+
+  // ── Tamil / Tanglish catch-all ────────────────────────────────
+  if (has('என்ன','ஆர்டர்','பணம்','துணி','பிரச்சனை','இன்று','லாபம்','செலவு',
+          'yenna','enna','epdi','yepdi','eppa','yeppa','paru','parunga',
+          'sollungo','சொல்லுங்க','பாரு','பாருங்க','nalla iruka','seri illa',
+          'pathungo','pathungal','factory paru'))
+    return demoResponses.tamil();
+
+  // ── Factory / Overview / General questions ────────────────────
+  if (has('factory','overall','summary','status','situation','overview','report',
+          'update','briefing','brief','everything','general','tell me','show me',
+          'what going on','full report','daily','business','how is','how are',
+          'how doing','are we','what about','give me','let me know','show me everything',
+          'factory ku enna','enna nadakuthu','what going on','how things','any update'))
+    return demoResponses.factory();
+
+  // ── CATCH-ALL: Always return factory overview for any factory question ──
+  // If we reach here, the user asked something we didn't recognise.
+  // Return factory overview — always useful, never leaves user with nothing.
+  return demoResponses.factory();
 }
 
 function addDemoMsg(role, text, card) {
