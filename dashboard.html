@@ -852,17 +852,45 @@ const aiReplies = {
   factory: ()=>`Factory overall situation:\n\n• 6 active orders, ₹14.05L total value\n• 2 orders at risk (TX1042, TX1045)\n• Revenue MTD: ₹14.8L | Est. Profit: ₹2.9L\n• 3 inventory items need reorder\n• ₹6.28L pending collections\n• TX1047 completed and dispatched ✅\n\n*All figures from sample data.*`,
 };
 
-function findAIReply(q) {
-  const ql=q.toLowerCase();
-  if(ql.includes('risk')||ql.includes('delay')||ql.includes('at risk')) return aiReplies.risk();
-  if(ql.includes('fabric')||ql.includes('inventory')||ql.includes('stock')||ql.includes('cotton')) return aiReplies.fabric();
-  if(ql.includes('payment')||ql.includes('pending')||ql.includes('collection')||ql.includes('overdue')) return aiReplies.payment();
-  if(ql.includes('tx1042')) return aiReplies.tx1042();
-  if(ql.includes('production')||ql.includes('completed')||ql.includes('pieces')||ql.includes('today')) return aiReplies.production();
-  if(ql.includes('vendor')||ql.includes('payable')||ql.includes('supplier')) return aiReplies.vendor();
-  if(ql.includes('என்ன')||ql.includes('delay ஆகும்')||ql.includes('tamil')) return aiReplies.tamil();
-  if(ql.includes('factory')||ql.includes('overview')||ql.includes('summary')||ql.includes('situation')||ql.includes('enna')) return aiReplies.factory();
-  return `I found relevant information based on "${q}".\n\nTry asking about:\n• "Which orders are at risk?"\n• "Cotton fabric stock status"\n• "Pending customer payments"\n• "TX1042 order details"\n\n*Demonstration mode — sample data only.*`;
+function findAIReply(query) {
+  const q = query.toLowerCase()
+    .replace(/[?!.,;:'"]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
+  const has = (...words) => words.some(w => q.includes(w));
+
+  if ((has('tx1042','1042') && has('profit','cost','margin','earn','money','how much'))) return aiReplies.profit();
+  if (has('tx1042','order 1042','1042 order')) return aiReplies.tx1042();
+  if (has('risk','delay','delayed','late','problem','issue','behind','overdue','trouble',
+          'at risk','which order','yeppa','eppo','late aagum','late agum','பிரச்சனை'))
+    return aiReplies.risk();
+  if (has('fabric','cloth','cotton','material','stock','inventory','metre','meter',
+          'thread','button','zipper','polyester','rayon','voile','துணி','பருத்தி',
+          'fabric stock','cloth stock','fabric available','how much fabric'))
+    return aiReplies.fabric();
+  if (has('payment','pay','paid','collection','collect','overdue','outstanding','money due',
+          'pending payment','invoice','bill','unpaid','receivable','பணம்','dues',
+          'customer pay','how much money','yenna payment','payment enna'))
+    return aiReplies.payment();
+  if (has('profit','cost','margin','expense','earn','income','loss','லாபம்','செலவு',
+          'how much profit','calculate profit','show profit'))
+    return aiReplies.profit();
+  if (has('production','produced','pieces','stitch','stitching','cutting','finishing',
+          'packing','completed','today','daily','output','how many','work done','progress',
+          'inniki','innaiku','இன்று','yenna production','how much production'))
+    return aiReplies.production();
+  if (has('vendor','supplier','job work','jobwork','outsource','partner',
+          'vendor pay','pay vendor','vendor due','yenna vendor'))
+    return aiReplies.vendor();
+  if (has('என்ன','ஆர்டர்','பணம்','துணி','பிரச்சனை','இன்று','லாபம்',
+          'yenna','enna','epdi','yepdi','eppa','yeppa','paru','parunga','sollungo'))
+    return aiReplies.tamil();
+  if (has('factory','overall','summary','status','situation','overview',
+          'what happening','whats happening','tell me','show me','full report',
+          'update','daily report','briefing','everything','all order','general',
+          'enna nadakuthu','what going on','factory ku enna'))
+    return aiReplies.factory();
+
+  return `I heard: **"${query}"**\n\nTry asking:\n• "Which orders are at risk?"\n• "Cotton fabric stock status"\n• "Pending customer payments"\n• "TX1042 order details"\n• "Today's production"\n• "Factory overall status"\n\n*Tip: Speak clearly, close to your mic.*`;
 }
 
 function addMsg(role, text) {
@@ -889,79 +917,104 @@ function sendChatMsg() {
   setTimeout(()=>addMsg('ai',findAIReply(text)),600);
 }
 
-// ── Real Web Speech API for Dashboard ────────────────────────────
+// ── Enhanced Web Speech API for Dashboard ────────────────────────
 let dashRecognition = null;
 let dashListening = false;
+let dashSilenceTimer = null;
 
 function toggleDashVoice() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    addMsg('ai', '⚠️ Your browser does not support voice input. Please use Google Chrome or Microsoft Edge.');
+    addMsg('ai', '⚠️ Voice input requires Google Chrome or Microsoft Edge. Please switch browsers.');
     return;
   }
   if (dashListening) { stopDashVoice(); return; }
 
   dashRecognition = new SpeechRecognition();
-  dashRecognition.continuous = false;
-  dashRecognition.interimResults = true;
+  dashRecognition.continuous = true;       // keep listening
+  dashRecognition.interimResults = true;   // live transcript
+  dashRecognition.maxAlternatives = 5;     // best of 5 guesses
   dashRecognition.lang = 'en-IN';
 
-  const btn = document.getElementById('dashMicBtn');
+  const btn      = document.getElementById('dashMicBtn');
   const statusEl = document.getElementById('dashMicStatus');
-  const input = document.getElementById('mainChatInput');
+  const input    = document.getElementById('mainChatInput');
 
   dashRecognition.onstart = () => {
     dashListening = true;
-    btn.style.background = 'rgba(220,38,38,0.3)';
-    btn.style.borderColor = 'rgba(220,38,38,0.6)';
-    btn.textContent = '🔴';
-    statusEl.textContent = '🎙 Listening…';
+    btn.style.cssText = 'border-radius:50%;width:36px;height:36px;padding:0;font-size:1rem;background:rgba(220,38,38,0.25);border:2px solid #ef4444;animation:micRipple 1.2s infinite;';
+    btn.innerHTML = '⏹';
+    statusEl.textContent = '🎙 Listening… tap ⏹ to stop';
     statusEl.style.color = '#f87171';
-    input.placeholder = 'Listening to your voice…';
+    input.placeholder = 'Speak now…';
   };
 
   dashRecognition.onresult = (event) => {
+    clearTimeout(dashSilenceTimer);
     let interim = '', final = '';
     for (let i = event.resultIndex; i < event.results.length; i++) {
-      const t = event.results[i][0].transcript;
-      if (event.results[i].isFinal) final += t;
-      else interim += t;
+      const result = event.results[i];
+      let bestText = result[0].transcript, bestConf = result[0].confidence || 0;
+      for (let j = 1; j < result.length; j++) {
+        if ((result[j].confidence || 0) > bestConf) {
+          bestConf = result[j].confidence || 0;
+          bestText = result[j].transcript;
+        }
+      }
+      if (result.isFinal) final += bestText;
+      else interim += bestText;
     }
     input.value = final || interim;
+    if (final) {
+      dashSilenceTimer = setTimeout(() => {
+        if (dashListening && input.value.trim()) {
+          stopDashVoice();
+          setTimeout(sendChatMsg, 200);
+        }
+      }, 1800);
+    }
   };
 
   dashRecognition.onerror = (event) => {
-    stopDashVoice();
-    if (event.error === 'not-allowed') {
-      addMsg('ai', '🎤 Microphone access was denied. Please allow microphone permission in your browser settings and try again.\n\nIn Chrome: Click the 🔒 icon in the address bar → Allow Microphone.');
+    clearTimeout(dashSilenceTimer);
+    if (event.error === 'not-allowed' || event.error === 'permission-denied') {
+      stopDashVoice();
+      addMsg('ai', '🎤 **Microphone permission denied.**\n\nTo fix:\n1. Click the 🔒 lock in Chrome\'s address bar\n2. Set Microphone → Allow\n3. Refresh and try again');
     } else if (event.error === 'no-speech') {
-      addMsg('ai', '🎤 No speech detected. Please speak clearly and try again.');
-    } else {
-      addMsg('ai', `🎤 Voice error: ${event.error}. Please type your question instead.`);
+      statusEl.textContent = '🔇 No speech — try again';
+      setTimeout(() => { if (dashListening) statusEl.textContent = '🎙 Listening…'; }, 2000);
+    } else if (event.error === 'network') {
+      stopDashVoice();
+      addMsg('ai', '🌐 Network error — voice needs internet. Check your connection.');
+    } else if (event.error !== 'aborted') {
+      stopDashVoice();
     }
   };
 
   dashRecognition.onend = () => {
-    const finalText = input.value.trim();
-    stopDashVoice();
-    if (finalText) setTimeout(sendChatMsg, 300);
+    if (dashListening && !dashSilenceTimer) {
+      try { dashRecognition.start(); } catch(e) { stopDashVoice(); }
+    }
   };
 
-  dashRecognition.start();
+  try { dashRecognition.start(); } catch(e) {
+    addMsg('ai', '🎤 Could not start microphone. Please refresh and try again.');
+  }
 }
 
 function stopDashVoice() {
   dashListening = false;
-  const btn = document.getElementById('dashMicBtn');
+  clearTimeout(dashSilenceTimer);
+  dashSilenceTimer = null;
+  const btn      = document.getElementById('dashMicBtn');
   const statusEl = document.getElementById('dashMicStatus');
-  const input = document.getElementById('mainChatInput');
-  btn.style.background = '';
-  btn.style.borderColor = '';
-  btn.textContent = '🎤';
+  const input    = document.getElementById('mainChatInput');
+  btn.style.cssText = 'border-radius:50%;width:36px;height:36px;padding:0;font-size:1rem;';
+  btn.innerHTML = '🎤';
   statusEl.textContent = 'Tap to speak';
   statusEl.style.color = '';
   input.placeholder = 'Ask TEXORA anything about your factory…';
-  if (dashRecognition) { try { dashRecognition.stop(); } catch(e){} dashRecognition = null; }
+  if (dashRecognition) { try { dashRecognition.stop(); dashRecognition.abort(); } catch(e){} dashRecognition = null; }
 }
 
 // Global search

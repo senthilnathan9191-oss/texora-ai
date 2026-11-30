@@ -43,25 +43,49 @@
     }
     
     .mic-btn {
-      width: 44px; height: 44px;
+      width: 52px; height: 52px;
       background: rgba(37,99,235,0.15);
-      border: 1px solid rgba(37,99,235,0.3);
+      border: 2px solid rgba(37,99,235,0.3);
       border-radius: 50%;
       display: flex; align-items: center; justify-content: center;
-      font-size: 1.2rem; cursor: pointer;
+      font-size: 1.4rem; cursor: pointer;
       transition: all 0.2s; flex-shrink: 0;
+      position: relative;
     }
     .mic-btn:hover { background: rgba(37,99,235,0.3); transform: scale(1.05); }
     .mic-btn.active {
-      background: rgba(220,38,38,0.25);
-      animation: micPulse 1.5s infinite;
-      border-color: rgba(220,38,38,0.6);
+      background: rgba(220,38,38,0.2);
+      border-color: #ef4444;
+      box-shadow: 0 0 0 0 rgba(239,68,68,0.5);
+      animation: micRipple 1.2s infinite;
+    }
+    @keyframes micRipple {
+      0%   { box-shadow: 0 0 0 0 rgba(239,68,68,0.5); }
+      70%  { box-shadow: 0 0 0 14px rgba(239,68,68,0); }
+      100% { box-shadow: 0 0 0 0 rgba(239,68,68,0); }
+    }
+    .mic-panel {
+      display: flex; flex-direction: column; align-items: center; gap: 0.3rem; flex-shrink: 0;
     }
     .mic-status {
-      font-size: 0.72rem; color: var(--gray-500);
-      text-align: center; min-height: 1em; transition: color 0.2s;
+      font-size: 0.7rem; color: var(--gray-500);
+      text-align: center; min-height: 1em; transition: color 0.2s; white-space: nowrap;
     }
-    .mic-status.listening { color: #f87171; font-weight: 600; }
+    .mic-status.listening { color: #f87171; font-weight: 700; }
+    .lang-toggle {
+      display: flex; gap: 0.3rem;
+    }
+    .lang-btn {
+      font-size: 0.65rem; padding: 0.15rem 0.5rem;
+      border-radius: 20px; border: 1px solid rgba(255,255,255,0.12);
+      background: rgba(255,255,255,0.05); color: var(--gray-500);
+      cursor: pointer; transition: all 0.15s;
+    }
+    .lang-btn.active { background: rgba(37,99,235,0.3); color: white; border-color: rgba(37,99,235,0.5); }
+    .heard-text {
+      font-size: 0.75rem; color: var(--teal-400); font-style: italic;
+      padding: 0.2rem 0.75rem; display: none;
+    }
     
     .data-card {
       background: rgba(255,255,255,0.03);
@@ -159,13 +183,22 @@
         </div>
       </div>
 
-      <div class="demo-input-area" style="flex-wrap:wrap;">
-        <div style="display:flex;flex-direction:column;align-items:center;gap:0.2rem;flex-shrink:0;">
-          <button class="mic-btn" id="micBtn" onclick="toggleVoice()" title="Click to speak — uses your browser microphone">🎤</button>
+      <div class="demo-input-area" style="flex-wrap:wrap; gap:0.5rem;">
+        <div class="mic-panel">
+          <button class="mic-btn" id="micBtn" onclick="toggleVoice()" title="Click to speak">🎤</button>
           <div class="mic-status" id="micStatus">Tap to speak</div>
+          <div class="lang-toggle">
+            <button class="lang-btn active" id="langEN" onclick="setLang('en-IN',this)">EN</button>
+            <button class="lang-btn" id="langTA" onclick="setLang('ta-IN',this)">தமிழ்</button>
+          </div>
         </div>
-        <input type="text" class="chat-input" id="demoInput" placeholder="Ask TEXORA anything about your factory…" onkeydown="if(event.key==='Enter')sendDemoMsg()" />
-        <button class="btn btn-primary btn-sm" onclick="sendDemoMsg()">Send</button>
+        <div style="flex:1; display:flex; flex-direction:column; gap:0.3rem; min-width:0;">
+          <div class="heard-text" id="heardText">🎙 Heard: <span id="heardSpan"></span></div>
+          <div style="display:flex; gap:0.5rem;">
+            <input type="text" class="chat-input" id="demoInput" placeholder="Ask TEXORA anything about your factory…" onkeydown="if(event.key==='Enter')sendDemoMsg()" style="flex:1;" />
+            <button class="btn btn-primary btn-sm" onclick="sendDemoMsg()">Send</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -270,23 +303,91 @@ const demoResponses = {
 };
 
 function findDemoResponse(query) {
-  const q = query.toLowerCase();
-  if (q.includes('risk') || q.includes('delay') || q.includes('at risk')) return demoResponses.risk();
-  if (q.includes('fabric needed') || q.includes('fabric is needed') || q.includes('tx1042') && q.includes('fabric')) return demoResponses.fabricTx1042();
-  if (q.includes('fabric') || q.includes('stock') || q.includes('cotton') || q.includes('inventory') && !q.includes('forecast')) return demoResponses.fabric();
-  if (q.includes('payment') || q.includes('pending') || q.includes('collection') || q.includes('overdue')) return demoResponses.payment();
-  if (q.includes('tx1042') && (q.includes('profit') || q.includes('cost'))) return demoResponses.profit();
-  if (q.includes('tx1042')) return demoResponses.tx1042();
-  if (q.includes('profit') || q.includes('cost') || q.includes('margin')) return demoResponses.profit();
-  if (q.includes('production') || q.includes('completed') || q.includes('pieces') || q.includes('today')) return demoResponses.production();
-  if (q.includes('vendor') || q.includes('payable') || q.includes('supplier') || q.includes('dues')) return demoResponses.vendor();
-  if (q.includes('top vendor') || q.includes('best vendor') || q.includes('rating')) return demoResponses.topVendors();
-  if (q.includes('forecast') || q.includes('predict')) return demoResponses.forecast();
-  if (q.includes('என்ன') || q.includes('delay ஆகும்') || q.includes('tamil')) return demoResponses.tamil();
-  if (q.includes('factory') || q.includes('overall') || q.includes('summary') || q.includes('situation') || q.includes('enna')) return demoResponses.factory();
+  // Normalize: lowercase, remove punctuation, collapse spaces
+  const q = query.toLowerCase()
+    .replace(/[?!.,;:'"]/g, ' ')
+    .replace(/\s+/g, ' ').trim();
 
+  const has = (...words) => words.some(w => q.includes(w));
+
+  // ── TX1042 + fabric (specific) ───────────────────────────────
+  if ((has('tx1042','order 1042','1042') && has('fabric','cloth','material','cotton','metre','meter')))
+    return demoResponses.fabricTx1042();
+
+  // ── TX1042 + profit/cost ──────────────────────────────────────
+  if ((has('tx1042','1042') && has('profit','cost','margin','earn','income','money','how much')))
+    return demoResponses.profit();
+
+  // ── TX1042 general ────────────────────────────────────────────
+  if (has('tx1042','order 1042','t x 1042','1042 order'))
+    return demoResponses.tx1042();
+
+  // ── Risk / Delay ──────────────────────────────────────────────
+  if (has('risk','delay','delayed','late','problem','issue','concern','behind','overdue','trouble',
+          'at risk','which order','yeppa','eppo','late aagum','late agum','late aagiduchu',
+          'என்ன problem','பிரச்சனை','ஆர்டர் problem','problem order'))
+    return demoResponses.risk();
+
+  // ── Inventory Forecast ────────────────────────────────────────
+  if (has('forecast','predict','next week','future','upcoming','anticipate','yeppadi irukum'))
+    return demoResponses.forecast();
+
+  // ── Fabric / Stock / Inventory ────────────────────────────────
+  if (has('fabric','cloth','cotton','material','stock','inventory','metre','meter','thread',
+          'button','zipper','accessory','accessories','polyester','rayon','voile','pique',
+          'துணி','பருத்தி','கம்பி','stock irukka','stock paru','fabric irukka',
+          'how much fabric','available fabric','fabric available','fabric stock',
+          'cloth stock','what fabric','yenna fabric','fabric yenna'))
+    return demoResponses.fabric();
+
+  // ── Payment / Money ───────────────────────────────────────────
+  if (has('payment','pay','paid','collection','collect','overdue','outstanding','money','due',
+          'pending payment','customer pay','receive','receivable','invoice','bill','unpaid',
+          'பணம்','பணம் வர','payment வர','payment வரல','customer payment','how much money',
+          'yenna payment','payment enna','eppa pay','payment eppa','dues'))
+    return demoResponses.payment();
+
+  // ── Profit / Cost / Margin ────────────────────────────────────
+  if (has('profit','cost','margin','expense','earn','income','revenue','loss','gain','money earn',
+          'லாபம்','செலவு','how much profit','profit yenna','profit enna','cost enna',
+          'how much earn','calculate profit','show profit','order profit'))
+    return demoResponses.profit();
+
+  // ── Production / Output / Work ────────────────────────────────
+  if (has('production','produced','pieces','stitch','stitching','cutting','finishing','packing',
+          'completed','today','daily','output','work','how many','work done','progress',
+          'stitched','cut','packed','finish','how much work','inniki','innaiku','இன்று',
+          'production enna','yenna production','how much production','production epdi'))
+    return demoResponses.production();
+
+  // ── Top Vendors / Best Vendors ────────────────────────────────
+  if (has('top vendor','best vendor','best supplier','rating','rated','performance',
+          'good vendor','yaar best','who is best'))
+    return demoResponses.topVendors();
+
+  // ── Vendor / Supplier / Job-work ─────────────────────────────
+  if (has('vendor','supplier','job work','jobwork','outsource','partner','send fabric',
+          'vendor pay','pay vendor','vendor due','vendor payment','job-work',
+          'vendor enna','yenna vendor','vendor paru'))
+    return demoResponses.vendor();
+
+  // ── Tamil / Tamil specific ────────────────────────────────────
+  if (has('என்ன','ஆர்டர்','பணம்','துணி','பிரச்சனை','இன்று','லாபம்','செலவு',
+          'yenna','enna','epdi','yepdi','eppa','yeppa','paru','parunga','sollungo',
+          'சொல்லுங்க','சொல்லு','பாரு','பாருங்க'))
+    return demoResponses.tamil();
+
+  // ── Factory / Overall / Summary ───────────────────────────────
+  if (has('factory','overall','summary','status','situation','overview','today status',
+          'what happening','what is happening','whats happening','tell me','show me',
+          'full report','report','update','daily report','briefing','brief',
+          'factory enna','factory ku enna','enna nadakuthu','what going on',
+          'general','everything','all order','all orders'))
+    return demoResponses.factory();
+
+  // ── Fallback with smarter suggestions ────────────────────────
   return {
-    text: `I found some relevant information based on your query "${query}". Let me suggest more specific queries:\n\n• "Which orders are at risk?"\n• "Cotton fabric stock status"\n• "Pending customer payments"\n• "TX1042 order details"\n• "Calculate profit from TX1042"\n• "Today's production summary"\n• "Vendor payment dues"\n\nTry one of these or ask in Tamil/Tanglish!\n\n*Demo mode — rule-based responses using sample data.*`,
+    text: `I heard: **"${query}"**\n\nI didn't quite catch that in the sample data. Try asking:\n\n• "Which orders are at risk?"\n• "Cotton fabric stock status"\n• "Pending customer payments"\n• "TX1042 order details"\n• "Today's production"\n• "Vendor payment dues"\n• "Factory overall status"\n\nOr try Tamil: **"Factory ku overall enna situation?"**\n\n*Tip: Speak clearly and avoid background noise for best results.*`,
     card: null
   };
 }
@@ -339,85 +440,145 @@ function sendDemoMsg() {
   }, 800 + Math.random() * 400);
 }
 
-// ── Real Web Speech API voice input ──────────────────────────────
+// ── Enhanced Web Speech API ──────────────────────────────────────
 let recognition = null;
 let isListening = false;
+let currentLang = 'en-IN';
+let silenceTimer = null;
+let lastTranscript = '';
+
+function setLang(lang, btn) {
+  currentLang = lang;
+  document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  if (isListening) { stopVoice(); }
+}
 
 function toggleVoice() {
-  // Check browser support
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!SpeechRecognition) {
-    addDemoMsg('ai', '⚠️ Your browser does not support voice input. Please use Google Chrome or Microsoft Edge and try again.');
+    addDemoMsg('ai', '⚠️ Voice input requires Google Chrome or Microsoft Edge. Please switch browsers and try again.');
     return;
   }
+  if (isListening) { stopVoice(); return; }
+  startVoice();
+}
 
-  if (isListening) {
-    stopVoice();
-    return;
-  }
-
+function startVoice() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
   recognition = new SpeechRecognition();
-  recognition.continuous = false;
-  recognition.interimResults = true;
-  recognition.lang = 'en-IN'; // Indian English — works with Tamil/Tanglish mixed speech
+  recognition.continuous = true;        // keep listening
+  recognition.interimResults = true;    // show live transcript
+  recognition.maxAlternatives = 5;      // try 5 guesses, pick best
+  recognition.lang = currentLang;
 
-  const btn = document.getElementById('micBtn');
+  const btn      = document.getElementById('micBtn');
   const statusEl = document.getElementById('micStatus');
-  const input = document.getElementById('demoInput');
+  const input    = document.getElementById('demoInput');
+  const heard    = document.getElementById('heardText');
+  const heardSpan = document.getElementById('heardSpan');
 
   recognition.onstart = () => {
     isListening = true;
     btn.classList.add('active');
-    btn.textContent = '🔴';
-    statusEl.textContent = '🎙 Listening…';
+    btn.innerHTML = '⏹';
+    statusEl.textContent = '🎙 Listening… (tap ⏹ to stop)';
     statusEl.classList.add('listening');
-    input.placeholder = 'Listening to your voice…';
+    input.placeholder = 'Speak now…';
+    heard.style.display = 'none';
+    lastTranscript = '';
   };
 
   recognition.onresult = (event) => {
-    let interim = '';
-    let final = '';
+    clearTimeout(silenceTimer);
+    let interimText = '';
+    let finalText   = '';
+
     for (let i = event.resultIndex; i < event.results.length; i++) {
-      const t = event.results[i][0].transcript;
-      if (event.results[i].isFinal) final += t;
-      else interim += t;
+      const result = event.results[i];
+      // Pick best alternative using confidence score
+      let bestText = result[0].transcript;
+      let bestConf = result[0].confidence || 0;
+      for (let j = 1; j < result.length; j++) {
+        if ((result[j].confidence || 0) > bestConf) {
+          bestConf = result[j].confidence || 0;
+          bestText = result[j].transcript;
+        }
+      }
+      if (result.isFinal) finalText += bestText;
+      else interimText += bestText;
     }
-    input.value = final || interim;
+
+    const displayText = finalText || interimText;
+    input.value = displayText;
+    lastTranscript = displayText;
+
+    // Show live "heard" feedback
+    if (displayText) {
+      heardSpan.textContent = displayText;
+      heard.style.display = 'block';
+    }
+
+    // Auto-submit after 1.8s of silence (only if final text received)
+    if (finalText) {
+      silenceTimer = setTimeout(() => {
+        if (isListening && input.value.trim()) {
+          stopVoice();
+          setTimeout(sendDemoMsg, 200);
+        }
+      }, 1800);
+    }
   };
 
   recognition.onerror = (event) => {
-    stopVoice();
-    if (event.error === 'not-allowed') {
-      addDemoMsg('ai', '🎤 Microphone access was denied. Please allow microphone permission in your browser settings and try again.\n\nIn Chrome: Click the 🔒 icon in the address bar → Allow Microphone.');
+    clearTimeout(silenceTimer);
+    if (event.error === 'not-allowed' || event.error === 'permission-denied') {
+      stopVoice();
+      addDemoMsg('ai', '🎤 **Microphone permission denied.**\n\nTo fix:\n1. Click the 🔒 lock icon in Chrome\'s address bar\n2. Set Microphone → Allow\n3. Refresh the page and try again');
     } else if (event.error === 'no-speech') {
-      addDemoMsg('ai', '🎤 No speech detected. Please try again and speak clearly into your microphone.');
+      statusEl.textContent = '🔇 No speech heard — try again';
+      setTimeout(() => { if (!isListening) return; statusEl.textContent = '🎙 Listening…'; }, 2000);
+    } else if (event.error === 'network') {
+      stopVoice();
+      addDemoMsg('ai', '🌐 Network error — voice recognition needs internet. Please check your connection.');
+    } else if (event.error === 'aborted') {
+      // silent — user stopped it
     } else {
-      addDemoMsg('ai', `🎤 Voice error: ${event.error}. Please type your question instead.`);
+      stopVoice();
     }
   };
 
   recognition.onend = () => {
-    const finalText = input.value.trim();
-    stopVoice();
-    if (finalText) {
-      setTimeout(sendDemoMsg, 300);
+    // If still marked as listening, restart to keep it going
+    if (isListening && !silenceTimer) {
+      try { recognition.start(); } catch(e) { stopVoice(); }
+    } else if (!isListening) {
+      // already stopped
     }
   };
 
-  recognition.start();
+  try {
+    recognition.start();
+  } catch(e) {
+    addDemoMsg('ai', '🎤 Could not start microphone. Please refresh and try again.');
+  }
 }
 
 function stopVoice() {
   isListening = false;
-  const btn = document.getElementById('micBtn');
+  clearTimeout(silenceTimer);
+  silenceTimer = null;
+  const btn      = document.getElementById('micBtn');
   const statusEl = document.getElementById('micStatus');
-  const input = document.getElementById('demoInput');
+  const input    = document.getElementById('demoInput');
+  const heard    = document.getElementById('heardText');
   btn.classList.remove('active');
-  btn.textContent = '🎤';
+  btn.innerHTML = '🎤';
   statusEl.textContent = 'Tap to speak';
   statusEl.classList.remove('listening');
   input.placeholder = 'Ask TEXORA anything about your factory…';
-  if (recognition) { try { recognition.stop(); } catch(e){} recognition = null; }
+  heard.style.display = 'none';
+  if (recognition) { try { recognition.stop(); recognition.abort(); } catch(e){} recognition = null; }
 }
 </script>
 </body>
