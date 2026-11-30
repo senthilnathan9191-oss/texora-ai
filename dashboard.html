@@ -344,9 +344,12 @@
               <button class="chat-suggestion-btn" onclick="sendQuery('Factory ku overall enna situation?')">Tanglish query</button>
             </div>
           </div>
-          <div class="chat-input-row">
+          <div class="chat-input-row" style="flex-wrap:wrap;">
             <input type="text" class="chat-input" id="mainChatInput" placeholder="Ask TEXORA anything about your factory…" onkeydown="if(event.key==='Enter')sendChatMsg()" />
-            <button class="btn btn-secondary btn-sm" onclick="triggerVoiceDemo()" title="Voice Demo">🎤</button>
+            <div style="display:flex;flex-direction:column;align-items:center;gap:0.15rem;">
+              <button class="btn btn-secondary btn-sm" id="dashMicBtn" onclick="toggleDashVoice()" title="Click to speak — uses your browser microphone" style="border-radius:50%;width:36px;height:36px;padding:0;font-size:1rem;">🎤</button>
+              <span id="dashMicStatus" style="font-size:0.65rem;color:var(--gray-600);white-space:nowrap;">Tap to speak</span>
+            </div>
             <button class="btn btn-primary btn-sm" onclick="sendChatMsg()">Send</button>
           </div>
         </div>
@@ -886,10 +889,79 @@ function sendChatMsg() {
   setTimeout(()=>addMsg('ai',findAIReply(text)),600);
 }
 
-function triggerVoiceDemo() {
-  const demos=['Which orders are at risk today?','Cotton fabric stock status?','Show pending customer payments','What is the production status today?'];
-  document.getElementById('mainChatInput').value=demos[Math.floor(Math.random()*demos.length)];
-  setTimeout(sendChatMsg,800);
+// ── Real Web Speech API for Dashboard ────────────────────────────
+let dashRecognition = null;
+let dashListening = false;
+
+function toggleDashVoice() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) {
+    addMsg('ai', '⚠️ Your browser does not support voice input. Please use Google Chrome or Microsoft Edge.');
+    return;
+  }
+  if (dashListening) { stopDashVoice(); return; }
+
+  dashRecognition = new SpeechRecognition();
+  dashRecognition.continuous = false;
+  dashRecognition.interimResults = true;
+  dashRecognition.lang = 'en-IN';
+
+  const btn = document.getElementById('dashMicBtn');
+  const statusEl = document.getElementById('dashMicStatus');
+  const input = document.getElementById('mainChatInput');
+
+  dashRecognition.onstart = () => {
+    dashListening = true;
+    btn.style.background = 'rgba(220,38,38,0.3)';
+    btn.style.borderColor = 'rgba(220,38,38,0.6)';
+    btn.textContent = '🔴';
+    statusEl.textContent = '🎙 Listening…';
+    statusEl.style.color = '#f87171';
+    input.placeholder = 'Listening to your voice…';
+  };
+
+  dashRecognition.onresult = (event) => {
+    let interim = '', final = '';
+    for (let i = event.resultIndex; i < event.results.length; i++) {
+      const t = event.results[i][0].transcript;
+      if (event.results[i].isFinal) final += t;
+      else interim += t;
+    }
+    input.value = final || interim;
+  };
+
+  dashRecognition.onerror = (event) => {
+    stopDashVoice();
+    if (event.error === 'not-allowed') {
+      addMsg('ai', '🎤 Microphone access was denied. Please allow microphone permission in your browser settings and try again.\n\nIn Chrome: Click the 🔒 icon in the address bar → Allow Microphone.');
+    } else if (event.error === 'no-speech') {
+      addMsg('ai', '🎤 No speech detected. Please speak clearly and try again.');
+    } else {
+      addMsg('ai', `🎤 Voice error: ${event.error}. Please type your question instead.`);
+    }
+  };
+
+  dashRecognition.onend = () => {
+    const finalText = input.value.trim();
+    stopDashVoice();
+    if (finalText) setTimeout(sendChatMsg, 300);
+  };
+
+  dashRecognition.start();
+}
+
+function stopDashVoice() {
+  dashListening = false;
+  const btn = document.getElementById('dashMicBtn');
+  const statusEl = document.getElementById('dashMicStatus');
+  const input = document.getElementById('mainChatInput');
+  btn.style.background = '';
+  btn.style.borderColor = '';
+  btn.textContent = '🎤';
+  statusEl.textContent = 'Tap to speak';
+  statusEl.style.color = '';
+  input.placeholder = 'Ask TEXORA anything about your factory…';
+  if (dashRecognition) { try { dashRecognition.stop(); } catch(e){} dashRecognition = null; }
 }
 
 // Global search
